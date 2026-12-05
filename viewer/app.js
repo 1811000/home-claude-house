@@ -1351,7 +1351,7 @@ function bench(w = 1.2, d = 0.4) {
 
 // curtain hung on a rod, in the local frame of a group whose origin is on the wall face (front = +z, into the room).
 // rod: rod length; panel: width of each gathered panel; top: rod height above the group's y (the floor); sheer: width of a thin curtain behind
-function curtains(rod, panel, top, mat, sheerW = 0, bottom = 0.015, off = 0.1) {
+function curtains(rod, panel, top, mat, sheerW = 0, bottom = 0.015, off = 0.1, sides = [-1, 1]) {
   const g = new THREE.Group();
   g.userData.noContact = true;
   const rm = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, rod, 12), M.brass);
@@ -1362,7 +1362,7 @@ function curtains(rod, panel, top, mat, sheerW = 0, bottom = 0.015, off = 0.1) {
   }
   const Hc = top - 0.03 - bottom;                              // panels hang from the rod, ending at `bottom` (just above the floor by default)
   const folds = Math.max(5, Math.round(panel / 0.075));
-  for (const sx of [-1, 1]) {
+  for (const sx of sides) {
     const x0 = sx * (rod / 2 - panel / 2 - 0.01);
     for (let i = 0; i < folds; i++) {
       const fw = panel / folds, x = x0 - panel / 2 + fw * (i + 0.5);
@@ -1473,15 +1473,16 @@ function buildFurniture() {
   add(bedside(), 4.57, 4.39, 180);
   add(bedside(), 6.83, 4.39, 180);
   add(wardrobe(2.0, 0.6, 2.3, M.offwhite), 7.742, 2.55, -90);
-  // dressing desk on the west wall, where the brown chest of drawers used to stand; seat faces the desk
-  add(dressingDesk(0.9, 0.42), 4.18, 3.1, 90);
-  add(dressingStool(), 4.66, 3.1, 0);
+  // dressing desk against the north wall, west of the balcony door (door opening x 5.175-6.945); its original place
+  add(dressingDesk(0.9, 0.42), 4.5, 1.395, 0);
+  add(dressingStool(), 4.6, 1.85, 0);
   add(artwork(1.0, 0.7, [0xb5694a, 0xcdb99a, 0x4d5258]), 5.7, 4.578, 180, 1.3);   // above the headboard
   add(bench(1.2, 0.4), 5.7, 2.2, 0);                                                // bench at the foot of the bed
   { const th = new THREE.Group(); P(th, 0.7, 0.04, 0.28, 0, 0, 0, M.fabricTerra, 0.015); P(th, 0.7, 0.03, 0.2, 0, 0.04, 0.02, M.fabricSand, 0.012);
     add(th, 5.7, 2.2, 0, FLOOR - 0.002 + 0.36); furnCount--; }                          // folded on the bench seat
   // balcony curtain (door x 5.175-6.945, centre 6.06) with a sheer behind
-  add(curtains(2.7, 0.45, 2.35, M.curtainBed, 1.8), 6.06, 1.175, 0, FLOOR);
+  // only the east panel: the west one would hang into the dressing desk (desk right edge x 4.95)
+  add(curtains(2.7, 0.45, 2.35, M.curtainBed, 1.8, 0.015, 0.1, [1]), 6.06, 1.175, 0, FLOOR);
   skirting('x', 3.955, 5.175, 1.175, 1);                    // north wall, either side of the balcony door
   skirting('x', 6.945, 8.045, 1.175, 1);
   skirting('z', 1.175, 4.595, 3.955, 1);                    // west wall
