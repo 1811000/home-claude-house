@@ -1109,6 +1109,15 @@ function buildKitchen(plan) {
     sink.position.set(sx, BH + 0.04, sz);
     g.add(sink);
   }
+
+  // worktop details: kettle, fruit bowl and a knife block on the south run; utensil jar on the west run
+  const onTop = (grp, x, z, rot = 0) => { placeG(grp, x, z, rot, BH + 0.04, g); };
+  { const kt = new THREE.Group(); P(kt, 0.16, 0.2, 0.12, 0, 0, 0, M.steel, 0.03); Cy(kt, 0.05, 0.05, 0.02, 0, 0.2, 0, M.black, 14);
+    P(kt, 0.02, 0.04, 0.12, 0, 0.16, 0, M.black, 0.008); onTop(kt, 0.75, 7.6); }                 // kettle, on the prep counter
+  { const bw = new THREE.Group(); Cy(bw, 0.13, 0.12, 0.06, 0, 0, 0, M.ceramic, 24); Sp(bw, 0.035, 0.05, 0.06, 0, M.leaf);
+    Sp(bw, 0.035, -0.03, 0.08, 0.02, M.leaf2); onTop(bw, 2.9, 7.6); }                            // fruit bowl on the counter
+  { const kb = new THREE.Group(); P(kb, 0.1, 0.2, 0.06, 0, 0, 0, M.oak, 0.01); for (let i = 0; i < 3; i++) Cy(kb, 0.006, 0.005, 0.2, -0.02 + i * 0.02, 0.2, 0, M.steel, 6);
+    onTop(kb, 4.05, 7.6); }                                                                     // knife block
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1398,6 +1407,28 @@ function skirting(axis, a, b, c, dir) {
 }
 
 // ---------------------------------------------------------------------------------------------
+// single-sided shower cabin: one glass panel on the room side (front = +z), tray on the floor,
+// steel frame posts, wall-mounted mixer and shower head on the back (north) wall.
+// The two free sides sit against the room's north and east walls, so the cabin is placed in that corner.
+function showerCabin(w, d) {
+  const g = new THREE.Group();
+  const hgt = 2.0;
+  P(g, w, 0.04, d, 0, 0, 0, M.ceramic, 0.015);                                              // tray
+  Cy(g, 0.03, 0.03, 0.006, 0, 0.04, 0, M.steel, 16);                                         // drain
+  const panel = P(g, w - 0.02, hgt, 0.008, 0, 0.04, d / 2 - 0.01, M.glass, 0.002);           // single glass panel
+  panel.castShadow = false; panel.renderOrder = 5;
+  for (const x of [-w / 2 + 0.015, w / 2 - 0.015])
+    P(g, 0.03, hgt, 0.03, x, 0.04, d / 2 - 0.02, M.steel, 0.006);                            // frame posts at the open edge
+  P(g, w, 0.02, 0.03, 0, hgt + 0.04, d / 2 - 0.02, M.steel, 0.006);                          // top rail
+  P(g, w, 0.02, 0.03, 0, 0.06, d / 2 - 0.02, M.steel, 0.006);                                // bottom rail
+  P(g, 0.1, 0.12, 0.04, 0.25, 1.0, -d / 2 + 0.02, M.steel, 0.02);                            // mixer on the back wall
+  P(g, 0.035, 0.035, 0.12, 0.25, 1.06, -d / 2 + 0.08, M.steel, 0.01);                         // mixer spout
+  P(g, 0.025, 0.9, 0.025, 0.25, 1.1, -d / 2 + 0.03, M.steel, 0.008);                         // wall riser to the head
+  P(g, 0.06, 0.02, 0.06, 0.25, 1.98, -d / 2 + 0.05, M.steel, 0.008);                         // shower arm
+  Cy(g, 0.1, 0.1, 0.012, 0.25, 1.96, -d / 2 + 0.12, M.steel, 28);                            // shower head (disc)
+  return g;
+}
+
 function buildFurniture() {
   const F = G.furn;
   const add = (grp, x, z, rot = 0, y = FLOOR - 0.002) => { placeG(grp, x, z, rot, y, F); furnCount++; return grp; };
@@ -1503,12 +1534,8 @@ function buildFurniture() {
   add(plant(1.0, 0.2), 8.6, 0.55);
 
   // ---- Bathroom
-  const bath = new THREE.Group();
-  P(bath, 1.7, 0.55, 0.75, 0, 0, 0, M.ceramic, 0.1);
-  P(bath, 1.5, 0.06, 0.55, 0, 0.5, 0, M.water, 0.03);
-  Cy(bath, 0.018, 0.018, 0.2, 0.7, 0.55, -0.3, M.steel, 12);
-  P(bath, 0.014, 0.014, 0.12, 0.7, 0.74, -0.24, M.steel, 0.004);
-  add(bath, 11.031, 4.274, 0);
+  // shower cabin in the north-east corner (replaces the bath): single sided, one fixed glass panel on the room side, walls on the other sides
+  add(showerCabin(0.9, 0.9), 11.43, 4.345, 0);
   const van = new THREE.Group();
   P(van, 0.8, 0.8, 0.5, 0, 0.0, 0, M.oak, 0.02);
   P(van, 0.84, 0.04, 0.54, 0, 0.8, 0, M.ceramic, 0.015);
