@@ -1385,8 +1385,19 @@ function setupUI(info, plan) {
   hud.addEventListener('click', (e) => {
     if (window.innerWidth <= 640 && e.target.closest('#views button, #pov-btn')) hud.classList.remove('open');
   });
-  $('pov-btn').addEventListener('click', () => setPov(!pov.on));
-  $('pov-exit').addEventListener('click', () => setPov(false));
+  const safePov = (on) => {
+    try { setPov(on); }
+    catch (err) {
+      console.error(err);
+      const b = document.createElement('div');
+      b.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99;padding:8px 12px;background:#5a1d12;color:#ffd7c9;border-radius:8px;font:12px/1.4 system-ui';
+      b.textContent = 'Walk mode error: ' + (err && err.message ? err.message : err) + ' (' + navigator.userAgent.slice(-60) + ')';
+      document.body.appendChild(b);
+      pov.on = false; controls.enabled = true; document.body.classList.remove('pov');
+    }
+  };
+  $('pov-btn').addEventListener('click', () => safePov(!pov.on));
+  $('pov-exit').addEventListener('click', () => safePov(false));
   setupStick();
   const sunInputs = () => setSun(+$('s-az').value, +$('s-el').value, false);
   $('s-az').addEventListener('input', sunInputs);
