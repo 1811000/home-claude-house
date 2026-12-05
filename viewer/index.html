@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>House viewer (built from plan.json)</title>
-  <link rel="stylesheet" href="style.css?v=12">
+  <link rel="stylesheet" href="style.css?v=23">
   <!-- No build step, no CDN: three.js is vendored in ./vendor so this works offline. -->
   <script type="importmap">
   {
@@ -17,10 +17,20 @@
 </head>
 <body>
   <canvas id="scene"></canvas>
+  <div id="pin-layer"></div>
+  <div id="mark-banner" hidden>Mark mode: click the house to drop a note &middot; hold Shift to add more parts to it &middot; Esc or M to stop</div>
+  <div id="pin-editor" hidden>
+    <div id="pin-title"></div>
+    <div id="pin-hint">Shift+click another part to add it, or Shift+click a selected part to remove it</div>
+    <textarea id="pin-text" rows="3" placeholder="Write the note, e.g. change the colour of these cushions"></textarea>
+    <div class="row"><button id="pin-save">Save</button><button id="pin-cancel">Cancel</button><button id="pin-del">Delete</button></div>
+  </div>
 
   <button id="menu-btn" aria-label="Menu">Menu</button>
+  <button id="hud-show" aria-label="Show panel" title="Show panel (H)">Show panel</button>
   <aside id="hud">
-    <h1>House viewer <small>built from plan/plan.json &middot; build 12</small></h1>
+    <button id="hud-hide" aria-label="Hide panel" title="Hide panel (H)">Hide</button>
+    <h1>House viewer <small>built from plan/plan.json &middot; build 23</small></h1>
 
     <section>
       <h2>Views</h2>
@@ -41,6 +51,14 @@
     </section>
 
     <section>
+      <h2>Notes</h2>
+      <div class="row"><button id="mark-btn">Add notes (M)</button></div>
+      <label><input type="checkbox" id="t-pins" checked> Show note pins <kbd>N</kbd></label>
+      <div id="note-list"></div>
+      <div class="row"><button id="note-json">Export notes</button><button id="note-png">Save picture</button><button id="note-clear">Clear all</button></div>
+    </section>
+
+    <section>
       <h2>Sun (golden hour)</h2>
       <label class="slider">Direction <output id="o-az"></output>
         <input type="range" id="s-az" min="60" max="300" step="1" value="245"></label>
@@ -54,7 +72,7 @@
     </section>
   </aside>
 
-  <div id="hint">Drag: look/orbit &middot; Right-drag: pan &middot; Wheel: zoom &middot; WASD / arrows: walk &middot; Q/E: down/up &middot; Shift: fast &middot; 1-8: views &middot; P: walk inside (POV)</div>
+  <div id="hint">Drag: look/orbit &middot; Right-drag: pan &middot; Wheel: zoom &middot; WASD / arrows: walk &middot; Q/E: down/up &middot; Shift: fast &middot; 1-8: views &middot; P: walk inside (POV) &middot; H: hide panel</div>
 
   <!-- walk mode controls (shown only in POV, works with touch and mouse) -->
   <div id="pov-ui">
@@ -63,6 +81,6 @@
   </div>
   <div id="status">Loading plan.json ...</div>
 
-  <script type="module" src="app.js?v=12"></script>
+  <script type="module" src="app.js?v=23"></script>
 </body>
 </html>

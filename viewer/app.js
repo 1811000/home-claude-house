@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { initNotes } from './notes.js?v=23';
 
 const $ = (id) => document.getElementById(id);
 const statusEl = $('status');
@@ -1153,6 +1154,69 @@ function sofa(w, d, n, mat, accent, throwMat) {
   return g;
 }
 
+// Small armchair (w x d metres), front towards +z like sofa(): slim arms, one seat cushion, a low back, an optional scatter cushion.
+function smallChair(w, d, mat, accent) {
+  const g = new THREE.Group(), L = 0.12, ar = 0.07;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const leg = Cy(g, 0.026, 0.014, L, sx * (w / 2 - 0.07), 0, sz * (d / 2 - 0.07), M.oakDark, 12);
+    leg.rotation.set(sz * 0.05, 0, -sx * 0.05);
+  }
+  P(g, w, 0.2, d, 0, L, 0, mat, 0.05);
+  P(g, w + 0.004, 0.01, d + 0.004, 0, L + 0.15, 0, M.fabricDark, 0.004);
+  P(g, w, 0.52, 0.16, 0, L, -d / 2 + 0.08, mat, 0.06);
+  for (const sx of [-1, 1]) P(g, ar, 0.36, d - 0.02, sx * (w / 2 - ar / 2), L, 0, mat, 0.04);
+  P(g, w - 2 * ar - 0.012, 0.12, d - 0.2, 0, 0.32, 0.06, mat, 0.045);
+  if (accent) { const c = P(g, 0.28, 0.28, 0.08, 0.04, 0.46, -d / 2 + 0.26, accent, 0.035); c.rotation.set(-0.2, 0.25, 0.05); }
+  return g;
+}
+
+// L-shaped sofa, built axis-aligned (place with rotation 0). Origin: the outer corner of the L
+// (back of the long side, back of the short arm). Long side runs north (-z) from the origin, backed on the west (x = 0),
+// seats facing east (+x); the short arm runs east (+x), backed on the south (z = 0), seats facing north (-z).
+// Returned as two groups (long side + arm) so each gets its own floor contact shadow; add both at the same point.
+function lSofa(len, arm, d, mat, accent, throwMat) {
+  const gL = new THREE.Group(), gA = new THREE.Group(), L = 0.12, bt = 0.24, at = 0.16;
+  const leg = (g, x, z) => Cy(g, 0.03, 0.016, L, x, 0, z, M.oakDark, 12);
+  for (const [x, z] of [[0.1, -len + 0.1], [d - 0.1, -len + 0.1], [0.1, -0.1], [d - 0.1, -d - 0.1]]) leg(gL, x, z);
+  for (const [x, z] of [[arm - 0.1, -0.1], [arm - 0.1, -d + 0.1]]) leg(gA, x, z);
+  // bases and welt lines
+  P(gL, d, 0.22, len, d / 2, L, -len / 2, mat, 0.05);
+  P(gL, d + 0.004, 0.012, len + 0.004, d / 2, L + 0.16, -len / 2, M.fabricDark, 0.004);
+  P(gA, arm - d, 0.22, d, d + (arm - d) / 2, L, -d / 2, mat, 0.05);
+  P(gA, arm - d + 0.004, 0.012, d + 0.004, d + (arm - d) / 2, L + 0.16, -d / 2, M.fabricDark, 0.004);
+  // backs (long side: along the west edge; arm: along the south edge) and the two end arm rests
+  P(gL, bt, 0.7, len, bt / 2, L, -len / 2, mat, 0.07);
+  P(gA, arm - bt, 0.7, bt, bt + (arm - bt) / 2, L, -bt / 2, mat, 0.07);
+  P(gL, d - 0.02, 0.5, at, d / 2 + 0.01, L, -len + at / 2, mat, 0.06);        // north end arm rest
+  P(gA, at, 0.5, d - 0.02, arm - at / 2, L, -d / 2 - 0.01, mat, 0.06);        // east end arm rest
+  // seat cushions: two on the long side, one in the corner, one on the arm
+  const sLong = len - at - d, cwL = sLong / 2;
+  for (let i = 0; i < 2; i++) {
+    const z = -len + at + cwL * (i + 0.5);
+    P(gL, d - bt - 0.02, 0.14, cwL - 0.012, bt + (d - bt) / 2, 0.34, z, mat, 0.05);
+    const bk = P(gL, 0.14, 0.34, cwL - 0.02, bt + 0.07, 0.46, z, mat, 0.06); bk.rotation.z = 0.12;
+  }
+  P(gL, d - bt - 0.02, 0.14, d - bt - 0.012, bt + (d - bt) / 2, 0.34, -bt - (d - bt) / 2, mat, 0.05);   // corner seat
+  { const bk = P(gL, 0.14, 0.34, d - bt - 0.02, bt + 0.07, 0.46, -bt - (d - bt) / 2, mat, 0.06); bk.rotation.z = 0.12; }
+  const sArm = arm - at - d;
+  const cwA = sArm / 2;                                                           // the arm has two seats
+  for (let i = 0; i < 2; i++) {
+    const x = d + cwA * (i + 0.5);
+    P(gA, cwA - 0.012, 0.14, d - bt - 0.02, x, 0.34, -bt - (d - bt) / 2, mat, 0.05);
+    const bk = P(gA, cwA - 0.02, 0.34, 0.14, x, 0.46, -bt - 0.07, mat, 0.06); bk.rotation.x = 0.12;
+  }
+  // scatter cushions and a throw over the north arm rest
+  if (accent) {
+    const c1 = P(gL, 0.1, 0.38, 0.38, bt + 0.1, 0.5, -len + at + 0.28, accent, 0.04); c1.rotation.set(0.05, 0.3, 0.18);
+    const c2 = P(gL, 0.1, 0.36, 0.36, bt + 0.12, 0.5, -bt - 0.2, M.fabricSand, 0.04); c2.rotation.set(-0.05, -0.6, 0.18);
+  }
+  if (throwMat) {
+    P(gL, 0.46, 0.03, 0.2, d / 2 + 0.1, L + 0.5, -len + 0.075, throwMat, 0.012);           // over the arm rest
+    P(gL, 0.46, 0.34, 0.03, d / 2 + 0.1, L + 0.19, -len - 0.03, throwMat, 0.012);          // down the outside
+  }
+  return [gL, gA];
+}
+
 function table(w, d, h, topMat, legMat, round = false) {
   const g = new THREE.Group();
   if (round) Cy(g, w / 2, w / 2, 0.035, 0, h - 0.035, 0, topMat, 40);
@@ -1434,21 +1498,26 @@ function buildFurniture() {
   const add = (grp, x, z, rot = 0, y = FLOOR - 0.002) => { placeG(grp, x, z, rot, y, F); furnCount++; return grp; };
 
   // ---- Living / Dining
-  add(rug(2.6, 1.9, M.rugA), 1.95, 2.55, 0, FLOOR + 0.0004);
-  add(sofa(2.1, 0.92, 3, M.fabricGrey, M.fabricTerra, M.fabricNavy), 0.78, 2.55, 90);   // 0.12 m clear of the west window curtains
-  add(sofa(0.85, 0.85, 1, M.fabricSage, M.fabricSand), 2.25, 0.8, 0);
+  add(rug(2.6, 1.9, M.rugA), 2.0, 2.3, 0, FLOOR + 0.0004);
+  // L-shaped sofa: long side on the west wall facing east (back at x 0.32, clear of the west window curtains),
+  // z 1.35 (just south of the column) to 3.65; the short arm at the south end reaches east to x 2.62 (lengthened 0.7 by user note 2), facing north, next to the dining table
+  for (const part of lSofa(2.3, 2.3, 0.9, M.fabricGrey, M.fabricTerra, M.fabricNavy)) add(part, 0.32, 3.65, 0);
+  // two small armchairs at the north window (W01, centre x 2.09), beside the balcony sliding door, a round side table between them
+  // both face the window (north), backs to the room, each turned a little toward the other
+  add(smallChair(0.5, 0.52, M.fabricSage, null), 1.5, 0.78, 168);   // west chair (smaller, replaces the 0.62 x 0.66 pair; scatter cushion removed by user note 1)
+  add(smallChair(0.5, 0.52, M.fabricSage, null), 2.7, 0.78, -168);  // east chair, next to the balcony sliding door
   // coffee table: the books and bowl sit on the table top
   const ct = coffeeTable(1.0, 0.55, 0.38);
-  add(ct, 2.0, 2.55, 90);
+  add(ct, 1.85, 2.0, 90);                                               // in the crook of the L: 0.35 from the long side, 0.25 from the arm
   { const bk = new THREE.Group(); P(bk, 0.26, 0.04, 0.19, 0, 0, 0, M.fabricNavy, 0.005); P(bk, 0.24, 0.025, 0.17, 0, 0.04, 0, M.fabricTerra, 0.005);
     P(bk, 0.2, 0.02, 0.15, 0, 0.065, 0, M.offwhite, 0.004);
     Cy(bk, 0.045, 0.06, 0.2, 0.3, 0, 0.0, M.ceramic, 18);
     Cy(bk, 0.09, 0.07, 0.012, -0.3, 0, 0.0, M.brass, 24); Cy(bk, 0.032, 0.032, 0.07, -0.3, 0.012, 0.0, M.offwhite, 16);   // tray with a candle
-    add(bk, 2.0, 2.55, 90, FLOOR - 0.002 + 0.38); furnCount--; }       // table top is 0.38 above the group origin
+    add(bk, 1.85, 2.0, 90, FLOOR - 0.002 + 0.38); furnCount--; }       // table top is 0.38 above the group origin
   add(floorLamp(1.6), 0.42, 4.25);
-  add(sideTable(0.2, 0.5), 2.95, 0.72);
+  add(sideTable(0.18, 0.5), 2.1, 0.58);                                  // between the two window armchairs
   { const st = new THREE.Group(); Cy(st, 0.035, 0.045, 0.14, 0, 0, 0, M.ceramic, 16); Sp(st, 0.05, 0, 0.2, 0, M.leaf2);
-    P(st, 0.15, 0.025, 0.11, 0.1, 0, 0.06, M.fabricTerra, 0.005); add(st, 2.95, 0.72, 0, FLOOR - 0.002 + 0.5); furnCount--; }   // on the side table top (0.5)
+    P(st, 0.15, 0.025, 0.11, 0.1, 0, 0.06, M.fabricTerra, 0.005); add(st, 2.1, 0.58, 0, FLOOR - 0.002 + 0.5); furnCount--; }   // on the side table top (0.5)
   const tvc = new THREE.Group();
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) Cy(tvc, 0.022, 0.014, 0.1, sx * 0.85, 0, sz * 0.16, M.black, 10);
   P(tvc, 1.8, 0.34, 0.4, 0, 0.1, 0, M.oak, 0.015);
@@ -1456,18 +1525,19 @@ function buildFurniture() {
     P(tvc, 0.57, 0.3, 0.012, x, 0.12, 0.2, M.oakDark, 0.004);                                      // door fronts
     P(tvc, 0.012, 0.12, 0.016, x + 0.22, 0.2, 0.214, M.brass, 0.004);                             // bar handles
   }
-  P(tvc, 0.9, 0.06, 0.12, 0, 0.44, -0.03, M.black, 0.02);                                          // sound bar
+  P(tvc, 0.9, 0.06, 0.12, 0, 0.44, 0.08, M.black, 0.02);                                           // sound bar, in front of the TV stand
   P(tvc, 0.1, 0.012, 0.1, -0.78, 0.44, 0, M.black, 0.004);
   Cy(tvc, 0.05, 0.065, 0.2, 0.74, 0.44, 0.0, M.ceramic, 18);                                       // vase with a branch
   Cy(tvc, 0.004, 0.004, 0.45, 0.74, 0.6, 0.0, M.oakDark, 5).rotation.z = 0.15;
   P(tvc, 0.2, 0.03, 0.15, -0.65, 0.44, 0.05, M.fabricNavy, 0.005); P(tvc, 0.18, 0.025, 0.13, -0.65, 0.47, 0.05, M.fabricSand, 0.005);
+  // TV standing on the unit top (0.44) on a pedestal stand, no longer wall-mounted
+  P(tvc, 0.36, 0.014, 0.18, 0, 0.44, -0.1, M.steelDark, 0.005);                                    // stand base
+  P(tvc, 0.07, 0.11, 0.03, 0, 0.454, -0.14, M.steelDark, 0.006);                                   // stand neck
+  P(tvc, 1.47, 0.84, 0.045, 0, 0.54, -0.14, M.blackGlass, 0.01);                                   // 65 inch TV (bottom edge 0.54 above the floor)
+  P(tvc, 1.44, 0.81, 0.004, 0, 0.555, -0.14 + 0.0235, M.screen, 0.002);                            // screen: 1.44 x 0.81 m = 65 inch diagonal, 16:9
   add(tvc, 3.635, 2.15, -90);
-  const tv = new THREE.Group();
-  P(tv, 1.4, 0.8, 0.045, 0, 0, 0, M.blackGlass, 0.01);
-  P(tv, 1.37, 0.77, 0.004, 0, 0.015, 0.0235, M.screen, 0.002);                                    // screen
-  add(tv, 3.835 - 0.027, 2.15, -90, 0.95); furnCount--;
-  add(artwork(0.9, 0.65, [0xc86b4a, 0x2f3d54, 0xd9b36a]), 0.142, 1.9, 90, 1.25);
   add(plant(1.1, 0.22), 0.55, 0.47);
+  add(artwork(0.9, 0.65, [0xc86b4a, 0x2f3d54, 0xd9b36a]), 0.142, 1.9, 90, 1.25);
   // curtains: north window (W01, centre x 2.09) and west window (W02, centre z 3.12), sheers behind
   add(curtains(2.0, 0.45, 2.3, M.curtainLiving, 1.1), 2.09, 0.125, 0, FLOOR);
   add(curtains(1.5, 0.4, 2.3, M.curtainLiving, 0.7, 0.015, 0.08), 0.125, 3.12, 90, FLOOR);
@@ -1481,12 +1551,15 @@ function buildFurniture() {
   wallPlate(3.1, 0.125, 'S', 0.4, 'socket');
   wallPlate(0.125, 4.95, 'E', 0.4, 'socket');
 
+  // dining table in the south-west part, NOT against the walls: about 0.6 m free to the west wall and to the kitchen counter
+  // (north face y 5.635) so the chairs can be pulled out. Table x 0.7-2.1, z 4.15-5.05. Chairs pushed in under the table.
+  const DX = 1.4, DZ = 4.6;
   const dt = table(1.4, 0.9, 0.74, M.oak, M.black);
-  add(dt, 2.0, 4.45);
-  for (const [x, z, r] of [[1.65, 3.82, 0], [2.35, 3.82, 0], [1.65, 5.08, 180], [2.35, 5.08, 180], [1.08, 4.45, 90], [2.92, 4.45, -90]]) add(chair(M.fabricDark), x, z, r);
+  add(dt, DX, DZ);
+  for (const [x, z, r] of [[DX - 0.3, DZ - 0.28, 0], [DX + 0.3, DZ - 0.28, 0], [DX - 0.3, DZ + 0.28, 180], [DX + 0.3, DZ + 0.28, 180], [DX - 0.76, DZ, 90], [DX + 0.76, DZ, -90]]) add(chair(M.fabricDark), x, z, r);
   { const v = new THREE.Group(); Cy(v, 0.07, 0.09, 0.22, 0, 0, 0, M.ceramic, 20); Cy(v, 0.005, 0.005, 0.3, 0.01, 0.2, 0, M.leaf, 6);
-    Sp(v, 0.07, 0.01, 0.52, 0, M.leaf2); add(v, 2.0, 4.45, 0, 0.74); furnCount--; }
-  add(rug(2.1, 1.5, M.rugB), 2.0, 4.45, 0, FLOOR + 0.0007);
+    Sp(v, 0.07, 0.01, 0.52, 0, M.leaf2); add(v, DX, DZ, 0, 0.74); furnCount--; }
+  add(rug(2.1, 1.5, M.rugB), DX, DZ, 0, FLOOR + 0.0007);
 
   const sb = new THREE.Group();
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) Cy(sb, 0.015, 0.012, 0.16, sx * 0.55, 0, sz * 0.1, M.black, 8);
@@ -1588,14 +1661,15 @@ function buildLamps() {
   }
   // pendant over the dining table
   const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, H - 0.05 - 1.75, 6), M.black);
-  cord.position.set(2.0, (H - 0.05 + 1.75) / 2, 4.45);
+  const PX = 1.4, PZ = 4.6;                                 // over the dining table (south-west part)
+  cord.position.set(PX, (H - 0.05 + 1.75) / 2, PZ);
   const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.3, 0.26, 36, 1, true), std(0xe9e2d4, 0.7, 0, { side: THREE.DoubleSide }));
-  shade.position.set(2.0, 1.62, 4.45);
+  shade.position.set(PX, 1.62, PZ);
   shade.castShadow = true;
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), lampMat());
-  bulb.position.set(2.0, 1.56, 4.45);
+  bulb.position.set(PX, 1.56, PZ);
   L.add(cord, shade, bulb);
-  light(2.0, 1.5, 4.45, 2.4);
+  light(PX, 1.5, PZ, 2.4);
   for (const l of pointLights) l.castShadow = false;
 }
 
@@ -1646,6 +1720,10 @@ function setupUI(info, plan) {
   const hud = $('hud');
   document.body.classList.add('has-menu');
   $('menu-btn').addEventListener('click', () => hud.classList.toggle('open'));
+  // desktop: hide the panel to see the house, bring it back with Show panel or H
+  const setHudHidden = (on) => document.body.classList.toggle('hud-hidden', on);
+  $('hud-hide').addEventListener('click', () => setHudHidden(true));
+  $('hud-show').addEventListener('click', () => setHudHidden(false));
   hud.addEventListener('click', (e) => {
     if (window.innerWidth <= 640 && e.target.closest('#views button, #pov-btn')) hud.classList.remove('open');
   });
@@ -1684,6 +1762,7 @@ function setupUI(info, plan) {
     if (k === 'c') flip('t-ceil');
     if (k === 'f') flip('t-furn');
     if (k === 'l') flip('t-lamps');
+    if (k === 'h') setHudHidden(!document.body.classList.contains('hud-hidden'));
   });
 
   runChecks(info, plan);
@@ -1778,7 +1857,14 @@ function frame() {
   if (pov.on) povMove(dt);
   else { applyMovement(dt); controls.update(); }
   renderer.render(scene, camera);
+  if (notes) notes.update();
   requestAnimationFrame(frame);
+}
+let notes = null;
+// fly the orbit camera to a saved spot (used by the Notes list)
+function flyTo(pos, tgt, roof, ceil) {
+  setVis('roof', roof, 't-roof'); setVis('ceil', ceil, 't-ceil');
+  tween = { t: 0, fp: camera.position.clone(), ft: controls.target.clone(), tp: new THREE.Vector3(...pos), tt: new THREE.Vector3(...tgt) };
 }
 
 async function main() {
@@ -1811,6 +1897,8 @@ async function main() {
   setupUI(info, plan);
   goView(1, true);
   refreshShadows();
+  try { notes = initNotes({ scene, camera, controls, renderer, canvas, G, plan, pov, flyTo }); }
+  catch (err) { console.error('Notes failed to start', err); }
   statusEl.className = 'done';
   frame();
 }

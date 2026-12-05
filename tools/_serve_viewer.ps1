@@ -17,7 +17,18 @@ while ($l.IsListening) {
   $c = $l.GetContext()
   try {
     $rel = [Uri]::UnescapeDataString($c.Request.Url.AbsolutePath.TrimStart('/'))
-    if ($rel -eq '') {
+    if ($c.Request.HttpMethod -eq 'POST' -and $rel -eq '__note') {
+      # A saved note from the viewer: append it as one JSON line to tools/_notes_inbox.log (watched from the chat)
+      $rd = New-Object IO.StreamReader($c.Request.InputStream, [Text.Encoding]::UTF8)
+      $body = $rd.ReadToEnd()
+      if ($body.Length -gt 20000) { $c.Response.StatusCode = 413 }
+      else {
+        $obj = $body | ConvertFrom-Json
+        $line = ($obj | ConvertTo-Json -Compress -Depth 6)
+        [IO.File]::AppendAllText((Join-Path $base 'tools\_notes_inbox.log'), $line + "`n", (New-Object Text.UTF8Encoding($false)))
+        $c.Response.StatusCode = 204
+      }
+    } elseif ($rel -eq '') {
       $c.Response.StatusCode = 302
       $c.Response.RedirectLocation = '/viewer/index.html'
     } else {
