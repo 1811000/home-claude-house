@@ -582,6 +582,11 @@ const M = {
   leaf2: std(0x6b9150, 0.8),
   water: std(0xcfe0e6, 0.1, 0.05),
   brass: std(0xc2a15c, 0.3, 0.9),
+  skirt: std(0xf6f3ec, 0.45),
+  curtainLiving: std(0xc7b79e, 0.98),
+  curtainBed: std(0x9fa597, 0.98),
+  sheer: std(0xf6f1e7, 0.9, 0, { transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide }),
+  screen: std(0x07090d, 0.07, 0.6),
 };
 addCornerShade(M.plaster, FLOOR, H - 0.045);
 
@@ -974,6 +979,7 @@ function build(plan) {
   contact.name = 'contact shadows';
   const cBox = new THREE.Box3();
   for (const obj of [...G.furn.children]) {
+    if (obj.userData.noContact) continue;
     cBox.setFromObject(obj);
     if (cBox.isEmpty() || cBox.min.y - FLOOR > 0.15 || cBox.max.y - FLOOR < 0.25) continue;   // skip wall art and flat rugs
     const w = cBox.max.x - cBox.min.x, d = cBox.max.z - cBox.min.z;
@@ -1108,10 +1114,20 @@ function buildKitchen(plan) {
 // ---------------------------------------------------------------------------------------------
 // Furniture (Modern: rounded boxes)
 // ---------------------------------------------------------------------------------------------
-function sofa(w, d, n, mat, accent) {
+function sofa(w, d, n, mat, accent, throwMat) {
   const g = new THREE.Group(), L = 0.12;
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) Cy(g, 0.02, 0.015, L, sx * (w / 2 - 0.1), 0, sz * (d / 2 - 0.1), M.black, 10);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {            // tapered oak legs, splayed a little
+    const leg = Cy(g, 0.03, 0.016, L, sx * (w / 2 - 0.1), 0, sz * (d / 2 - 0.1), M.oakDark, 12);
+    leg.rotation.set(sz * 0.05, 0, -sx * 0.05);
+  }
   P(g, w, 0.22, d, 0, L, 0, mat, 0.05);
+  P(g, w + 0.004, 0.012, d + 0.004, 0, L + 0.16, 0, M.fabricDark, 0.004);                  // dark welt line along the base
+  if (throwMat) {                                                                          // blanket draped over the left arm
+    const ax = -(w / 2 - 0.08);
+    P(g, 0.2, 0.03, 0.46, ax - 0.005, L + 0.5, 0.1, throwMat, 0.012);                        // over the arm
+    P(g, 0.03, 0.34, 0.46, ax - 0.105, L + 0.19, 0.1, throwMat, 0.012);                      // down the outside
+    P(g, 0.2, 0.004, 0.46, ax - 0.005, L + 0.531, 0.1, M.fabricTerra, 0.002);
+  }
   P(g, w, 0.7, 0.24, 0, L, -d / 2 + 0.12, mat, 0.07);
   for (const sx of [-1, 1]) P(g, 0.16, 0.5, d - 0.02, sx * (w / 2 - 0.08), L, 0, mat, 0.06);
   const cw = (w - 0.34) / n;
@@ -1150,10 +1166,24 @@ function bedGroup(w, l, duvet) {
   P(g, w + 0.04, 0.26, l, 0, 0.08, 0, M.oakDark, 0.03);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) P(g, 0.06, 0.08, 0.06, sx * (w / 2 - 0.05), 0, sz * (l / 2 - 0.06), M.black, 0.01);
   P(g, w + 0.14, 0.95, 0.1, 0, 0.08, -l / 2 + 0.05, M.fabricGrey, 0.04);                 // upholstered headboard
+  for (let i = 0; i < 5; i++) {                                                        // padded channels on the headboard
+    const cw = (w + 0.1) / 5;
+    P(g, cw - 0.012, 0.58, 0.03, -(w + 0.1) / 2 + cw * (i + 0.5), 0.4, -l / 2 + 0.1, M.fabricGrey, 0.014);
+  }
   P(g, w - 0.06, 0.22, l - 0.12, 0, 0.34, 0.03, M.white, 0.07);                         // mattress
   P(g, w - 0.02, 0.07, l - 0.84, 0, 0.5, 0.4, duvet, 0.035);                           // duvet
+  const dz0 = 0.4 - (l - 0.84) / 2;
+  P(g, w - 0.035, 0.078, 0.3, 0, 0.5, dz0 + 0.15, M.white, 0.035);                     // sheet folded back over the duvet
+  for (const sx of [-1, 1]) P(g, 0.035, 0.24, l - 0.92, sx * (w / 2 - 0.015), 0.31, 0.4, duvet, 0.016);   // duvet drops down both sides
   P(g, w - 0.1, 0.075, 0.38, 0, 0.5, l / 2 - 0.2, M.fabricSand, 0.03);                 // throw at the foot
-  for (const sx of [-1, 1]) P(g, w / 2 - 0.1, 0.13, 0.4, sx * (w / 4), 0.54, -l / 2 + 0.38, M.white, 0.06);
+  P(g, w - 0.1, 0.079, 0.035, 0, 0.5, l / 2 - 0.12, M.fabricTerra, 0.012);
+  for (const sx of [-1, 1]) {
+    const eu = P(g, w / 2 - 0.12, 0.5, 0.13, sx * (w / 4), 0.5, -l / 2 + 0.2, M.offwhite, 0.05);         // large pillows against the headboard
+    eu.rotation.x = -0.22;
+    const pl = P(g, w / 2 - 0.1, 0.13, 0.4, sx * (w / 4), 0.54, -l / 2 + 0.5, M.white, 0.06);           // sleeping pillows
+    pl.rotation.x = -0.1;
+  }
+  const c1 = P(g, 0.4, 0.1, 0.4, -0.2, 0.57, -l / 2 + 1.0, M.fabricSand, 0.04); c1.rotation.y = 0.3;   // cushion lying on the duvet
   return g;
 }
 
@@ -1169,6 +1199,11 @@ function bedside(withLamp = true) {
   P(g, 0.46, 0.3, 0.4, 0, 0.14, 0, M.oak, 0.02);
   P(g, 0.4, 0.1, 0.012, 0, 0.3, 0.2, M.oakDark, 0.004);
   P(g, 0.12, 0.012, 0.012, 0, 0.345, 0.212, M.brass, 0.004);
+  P(g, 0.4, 0.1, 0.012, 0, 0.17, 0.2, M.oakDark, 0.004);                               // second drawer
+  P(g, 0.12, 0.012, 0.012, 0, 0.215, 0.212, M.brass, 0.004);
+  P(g, 0.15, 0.028, 0.11, 0.13, 0.44, 0.07, M.fabricNavy, 0.006);                      // books
+  P(g, 0.13, 0.022, 0.1, 0.13, 0.468, 0.07, M.fabricTerra, 0.006);
+  Cy(g, 0.03, 0.026, 0.09, -0.15, 0.44, 0.08, M.glass, 14);                            // glass of water
   if (withLamp) lampShade(g, 0, 0.44, -0.04);
   return g;
 }
@@ -1271,7 +1306,95 @@ function artwork(w, h, colors) {
 function rug(w, d, mat) {
   const g = new THREE.Group();
   P(g, w, 0.012, d, 0, 0, 0, mat, 0.005);
+  if (!rug.inner.has(mat)) rug.inner.set(mat, std(new THREE.Color(mat.color).lerp(new THREE.Color(0xffffff), 0.22), 1.0));
+  P(g, w - 0.12, 0.0135, d - 0.12, 0, 0, 0, rug.inner.get(mat), 0.004);                  // lighter inner field, thin border all round
   return g;
+}
+rug.inner = new Map();
+
+// coffee table: top with an apron, tapered legs and a lower shelf
+function coffeeTable(w, d, h) {
+  const g = new THREE.Group();
+  P(g, w, 0.035, d, 0, h - 0.035, 0, M.oak, 0.012);
+  P(g, w - 0.12, 0.06, d - 0.12, 0, h - 0.095, 0, M.oakDark, 0.008);                       // apron under the top
+  P(g, w - 0.14, 0.02, d - 0.14, 0, 0.12, 0, M.oak, 0.006);                                // lower shelf
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) Cy(g, 0.026, 0.016, h - 0.035, sx * (w / 2 - 0.07), 0, sz * (d / 2 - 0.07), M.black, 10);
+  return g;
+}
+
+// floor lamp: round base, thin pole, drum shade that glows with the ceiling lamps
+function floorLamp(h = 1.6) {
+  const g = new THREE.Group();
+  Cy(g, 0.14, 0.15, 0.025, 0, 0, 0, M.black, 28);
+  Cy(g, 0.011, 0.011, h - 0.25, 0, 0.025, 0, M.brass, 8);
+  Cy(g, 0.15, 0.2, 0.26, 0, h - 0.27, 0, lampMat(0xffe2b0), 28);
+  return g;
+}
+
+// small round side table
+function sideTable(r = 0.2, h = 0.5) {
+  const g = new THREE.Group();
+  Cy(g, r, r, 0.03, 0, h - 0.03, 0, M.oak, 32);
+  Cy(g, 0.02, 0.02, h - 0.05, 0, 0.02, 0, M.black, 10);
+  Cy(g, r * 0.7, r * 0.7, 0.02, 0, 0, 0, M.black, 28);
+  return g;
+}
+
+// bench at the foot of a bed
+function bench(w = 1.2, d = 0.4) {
+  const g = new THREE.Group();
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) Cy(g, 0.022, 0.014, 0.2, sx * (w / 2 - 0.06), 0, sz * (d / 2 - 0.06), M.oakDark, 10);
+  P(g, w, 0.08, d, 0, 0.2, 0, M.oak, 0.02);
+  P(g, w - 0.04, 0.09, d - 0.04, 0, 0.27, 0, M.fabricSand, 0.04);
+  return g;
+}
+
+// curtain hung on a rod, in the local frame of a group whose origin is on the wall face (front = +z, into the room).
+// rod: rod length; panel: width of each gathered panel; top: rod height above the group's y (the floor); sheer: width of a thin curtain behind
+function curtains(rod, panel, top, mat, sheerW = 0, bottom = 0.015, off = 0.1) {
+  const g = new THREE.Group();
+  g.userData.noContact = true;
+  const rm = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, rod, 12), M.brass);
+  rm.rotation.z = Math.PI / 2; rm.position.set(0, top, off); rm.castShadow = true; g.add(rm);
+  for (const sx of [-1, 1]) {
+    Sp(g, 0.022, sx * (rod / 2 + 0.01), top, off, M.brass);
+    P(g, 0.012, 0.03, off, sx * (rod / 2 - 0.12), top - 0.015, off / 2, M.brass, 0.003);    // wall brackets
+  }
+  const Hc = top - 0.03 - bottom;                              // panels hang from the rod, ending at `bottom` (just above the floor by default)
+  const folds = Math.max(5, Math.round(panel / 0.075));
+  for (const sx of [-1, 1]) {
+    const x0 = sx * (rod / 2 - panel / 2 - 0.01);
+    for (let i = 0; i < folds; i++) {
+      const fw = panel / folds, x = x0 - panel / 2 + fw * (i + 0.5);
+      const zz = off - 0.015 + (i % 2 ? 0.026 : 0);
+      P(g, fw * 1.22, Hc, 0.026, x, bottom, zz, mat, 0.012);
+    }
+    P(g, panel + 0.01, 0.026, 0.05, x0, top - 0.04, off, mat, 0.012);                       // header above the folds
+  }
+  if (sheerW > 0) {
+    const sh = new THREE.Mesh(new THREE.PlaneGeometry(sheerW, Hc), M.sheer);
+    sh.position.set(0, bottom + Hc / 2, off - 0.045); g.add(sh);
+  }
+  return g;
+}
+
+// wall switch / socket plate; face = direction the plate looks (into the room)
+function wallPlate(x, z, face, y, kind = 'switch') {
+  const g = new THREE.Group();
+  P(g, 0.086, 0.086, 0.01, 0, -0.043, 0.005, M.white, 0.006);
+  if (kind === 'switch') { P(g, 0.028, 0.05, 0.007, 0, -0.025, 0.012, M.offwhite, 0.004); }
+  else { for (const sx of [-1, 1]) Cy(g, 0.008, 0.008, 0.004, sx * 0.016, -0.012, 0.011, M.black, 10).rotation.x = Math.PI / 2; }
+  const rot = { N: 180, S: 0, E: 90, W: -90 }[face];
+  placeG(g, x, z, rot, y, G.fixtures);
+}
+
+// skirting boards: a plain strip with a thin cap along each interior wall run, skipping doorways
+// axis 'x': runs along x between a and b, standing on the wall face at plane c; dir +1 / -1 = the side the room is on
+function skirting(axis, a, b, c, dir) {
+  const t = 0.014, h = 0.1, tc = t + 0.006;
+  const fp = (th) => (axis === 'x' ? [a, dir > 0 ? c : c - th, b, dir > 0 ? c + th : c] : [dir > 0 ? c : c - th, a, dir > 0 ? c + th : c, b]);
+  box(G.fixtures, fp(t), FLOOR, FLOOR + h, M.skirt, { cast: false });
+  box(G.fixtures, fp(tc), FLOOR + h, FLOOR + h + 0.012, M.skirt, { cast: false });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1281,23 +1404,51 @@ function buildFurniture() {
 
   // ---- Living / Dining
   add(rug(2.6, 1.9, M.rugA), 1.95, 2.55, 0, FLOOR + 0.0004);
-  add(sofa(2.1, 0.92, 3, M.fabricGrey, M.fabricTerra), 0.66, 2.55, 90);
+  add(sofa(2.1, 0.92, 3, M.fabricGrey, M.fabricTerra, M.fabricNavy), 0.78, 2.55, 90);   // 0.12 m clear of the west window curtains
   add(sofa(0.85, 0.85, 1, M.fabricSage, M.fabricSand), 2.25, 0.8, 0);
   // coffee table: the books and bowl sit on the table top
-  const ct = table(1.0, 0.55, 0.38, M.oak, M.black);
+  const ct = coffeeTable(1.0, 0.55, 0.38);
   add(ct, 2.0, 2.55, 90);
   { const bk = new THREE.Group(); P(bk, 0.26, 0.04, 0.19, 0, 0, 0, M.fabricNavy, 0.005); P(bk, 0.24, 0.025, 0.17, 0, 0.04, 0, M.fabricTerra, 0.005);
-    Cy(bk, 0.045, 0.06, 0.2, 0.3, 0, 0.0, M.ceramic, 18); add(bk, 2.0, 2.55, 90, 0.38); furnCount--; }
+    P(bk, 0.2, 0.02, 0.15, 0, 0.065, 0, M.offwhite, 0.004);
+    Cy(bk, 0.045, 0.06, 0.2, 0.3, 0, 0.0, M.ceramic, 18);
+    Cy(bk, 0.09, 0.07, 0.012, -0.3, 0, 0.0, M.brass, 24); Cy(bk, 0.032, 0.032, 0.07, -0.3, 0.012, 0.0, M.offwhite, 16);   // tray with a candle
+    add(bk, 2.0, 2.55, 90, FLOOR - 0.002 + 0.38); furnCount--; }       // table top is 0.38 above the group origin
+  add(floorLamp(1.6), 0.42, 4.25);
+  add(sideTable(0.2, 0.5), 2.95, 0.72);
+  { const st = new THREE.Group(); Cy(st, 0.035, 0.045, 0.14, 0, 0, 0, M.ceramic, 16); Sp(st, 0.05, 0, 0.2, 0, M.leaf2);
+    P(st, 0.15, 0.025, 0.11, 0.1, 0, 0.06, M.fabricTerra, 0.005); add(st, 2.95, 0.72, 0, FLOOR - 0.002 + 0.5); furnCount--; }   // on the side table top (0.5)
   const tvc = new THREE.Group();
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) P(tvc, 0.04, 0.1, 0.04, sx * 0.85, 0, sz * 0.16, M.black, 0.005);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) Cy(tvc, 0.022, 0.014, 0.1, sx * 0.85, 0, sz * 0.16, M.black, 10);
   P(tvc, 1.8, 0.34, 0.4, 0, 0.1, 0, M.oak, 0.015);
-  for (const x of [-0.6, 0, 0.6]) P(tvc, 0.01, 0.3, 0.006, x + 0.3, 0.12, 0.2, M.oakDark, 0.002);
+  for (const x of [-0.6, 0, 0.6]) {
+    P(tvc, 0.57, 0.3, 0.012, x, 0.12, 0.2, M.oakDark, 0.004);                                      // door fronts
+    P(tvc, 0.012, 0.12, 0.016, x + 0.22, 0.2, 0.214, M.brass, 0.004);                             // bar handles
+  }
+  P(tvc, 0.9, 0.06, 0.12, 0, 0.44, -0.03, M.black, 0.02);                                          // sound bar
+  P(tvc, 0.1, 0.012, 0.1, -0.78, 0.44, 0, M.black, 0.004);
+  Cy(tvc, 0.05, 0.065, 0.2, 0.74, 0.44, 0.0, M.ceramic, 18);                                       // vase with a branch
+  Cy(tvc, 0.004, 0.004, 0.45, 0.74, 0.6, 0.0, M.oakDark, 5).rotation.z = 0.15;
+  P(tvc, 0.2, 0.03, 0.15, -0.65, 0.44, 0.05, M.fabricNavy, 0.005); P(tvc, 0.18, 0.025, 0.13, -0.65, 0.47, 0.05, M.fabricSand, 0.005);
   add(tvc, 3.635, 2.15, -90);
   const tv = new THREE.Group();
   P(tv, 1.4, 0.8, 0.045, 0, 0, 0, M.blackGlass, 0.01);
+  P(tv, 1.37, 0.77, 0.004, 0, 0.015, 0.0235, M.screen, 0.002);                                    // screen
   add(tv, 3.835 - 0.027, 2.15, -90, 0.95); furnCount--;
   add(artwork(0.9, 0.65, [0xc86b4a, 0x2f3d54, 0xd9b36a]), 0.142, 1.9, 90, 1.25);
   add(plant(1.1, 0.22), 0.55, 0.47);
+  // curtains: north window (W01, centre x 2.09) and west window (W02, centre z 3.12), sheers behind
+  add(curtains(2.0, 0.45, 2.3, M.curtainLiving, 1.1), 2.09, 0.125, 0, FLOOR);
+  add(curtains(1.5, 0.4, 2.3, M.curtainLiving, 0.7, 0.015, 0.08), 0.125, 3.12, 90, FLOOR);
+  // skirting boards (living / dining, inner wall faces) and wall plates
+  skirting('x', 0.139, 3.835, 0.125, 1);                    // north wall
+  skirting('z', 0.139, 5.635, 0.125, 1);                    // west wall
+  skirting('z', 0.9, 4.655, 3.835, -1);                     // east wall (W03), past the balcony sliding door
+  skirting('x', 3.955, 7.06, 4.715, 1);                     // dining, north side (under Bedroom 1)
+  wallPlate(3.835, 1.15, 'W', 1.2);
+  wallPlate(3.835, 1.15, 'W', 0.4, 'socket');
+  wallPlate(3.1, 0.125, 'S', 0.4, 'socket');
+  wallPlate(0.125, 4.95, 'E', 0.4, 'socket');
 
   const dt = table(1.4, 0.9, 0.74, M.oak, M.black);
   add(dt, 2.0, 4.45);
@@ -1326,6 +1477,19 @@ function buildFurniture() {
   add(dressingDesk(0.9, 0.42), 4.18, 3.1, 90);
   add(dressingStool(), 4.66, 3.1, 0);
   add(artwork(1.0, 0.7, [0xb5694a, 0xcdb99a, 0x4d5258]), 5.7, 4.578, 180, 1.3);   // above the headboard
+  add(bench(1.2, 0.4), 5.7, 2.2, 0);                                                // bench at the foot of the bed
+  { const th = new THREE.Group(); P(th, 0.7, 0.04, 0.28, 0, 0, 0, M.fabricTerra, 0.015); P(th, 0.7, 0.03, 0.2, 0, 0.04, 0.02, M.fabricSand, 0.012);
+    add(th, 5.7, 2.2, 0, FLOOR - 0.002 + 0.36); furnCount--; }                          // folded on the bench seat
+  // balcony curtain (door x 5.175-6.945, centre 6.06) with a sheer behind
+  add(curtains(2.7, 0.45, 2.35, M.curtainBed, 1.8), 6.06, 1.175, 0, FLOOR);
+  skirting('x', 3.955, 5.175, 1.175, 1);                    // north wall, either side of the balcony door
+  skirting('x', 6.945, 8.045, 1.175, 1);
+  skirting('z', 1.175, 4.595, 3.955, 1);                    // west wall
+  skirting('z', 1.175, 1.55, 8.045, -1);                    // east wall, either side of the wardrobe
+  skirting('z', 3.55, 4.595, 8.045, -1);
+  skirting('x', 3.955, 7.095, 4.595, -1);                   // south wall, up to the door
+  wallPlate(6.9, 4.595, 'N', 1.2);
+  wallPlate(4.15, 4.595, 'N', 0.4, 'socket');
 
   // ---- Bedroom 2
   add(rug(2.5, 2.0, M.rugA), 10.4, 2.3, 0, FLOOR + 0.0004);
