@@ -1543,16 +1543,16 @@ function buildFurniture() {
   Cy(van, 0.014, 0.014, 0.16, 0, 0.84, -0.17, M.steel, 12);
   P(van, 0.012, 0.012, 0.1, 0, 0.98, -0.12, M.steel, 0.004);
   for (const x of [-0.2, 0.2]) P(van, 0.36, 0.7, 0.012, x, 0.04, 0.256, M.oakDark, 0.004);
-  add(van, 9.558, 4.4, 90);
+  add(van, 9.85, 4.145, 0);                       // vanity + basin, north wall next to the west wall, front faces south into the room
   const mir = new THREE.Group();
   P(mir, 0.7, 0.9, 0.02, 0, 0, 0, M.mirror, 0.006);
-  add(mir, 9.305 + 0.0112, 4.4, 90, 1.15); furnCount--;
+  add(mir, 9.85, 3.895 + 0.0112, 0, 1.15); furnCount--;
   const wc = new THREE.Group();
   P(wc, 0.4, 0.4, 0.2, 0, 0.0, -0.25, M.ceramic, 0.04);       // cistern
   P(wc, 0.38, 0.4, 0.5, 0, 0, 0.1, M.ceramic, 0.12);          // bowl
   P(wc, 0.34, 0.03, 0.44, 0, 0.4, 0.1, M.white, 0.012);       // seat
   P(wc, 0.08, 0.02, 0.05, 0, 0.8, -0.25, M.steel, 0.006);
-  add(wc, 11.5, 5.462, 180);
+  add(wc, 11.535, 5.32, -90);                     // toilet on the east wall (next to the south wall), facing west toward the door
   add(rug(0.8, 0.5, M.rugB), 10.5, 4.95, 0, FLOOR + 0.0004);
 
   // ---- Corridor
