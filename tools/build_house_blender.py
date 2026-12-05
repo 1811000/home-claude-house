@@ -159,7 +159,36 @@ M["cabinet"] = paint("cabinet", (0.27, 0.42, 0.46), 0.5)       # teal-grey kitch
 M["column"] = paint("column", (0.82, 0.8, 0.76), 0.7)
 M["wall_top"] = paint("wall_top", (0.97, 0.97, 0.96), 0.8)
 M["wall_ext"] = paint("wall_ext", (0.93, 0.9, 0.84), 0.85)     # outside faces
-M["ground"] = paint("ground", (0.62, 0.7, 0.55), 0.95)
+M["ground"] = paint("ground", (0.36, 0.46, 0.27), 0.95)  # darker grass, not a flat pastel
+
+
+def grass_material(key):
+    """Mottled lawn: two greens driven by noise, with a small bump for blade texture."""
+    m = bpy.data.materials.new(key)
+    m.use_nodes = True
+    nt, bsdf, mp = _setup_coords(m)
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 18.0
+    nz.inputs["Detail"].default_value = 8.0
+    nz.inputs["Roughness"].default_value = 0.6
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position = 0.35
+    ramp.color_ramp.elements[0].color = (0.22, 0.32, 0.14, 1)
+    ramp.color_ramp.elements[1].position = 0.7
+    ramp.color_ramp.elements[1].color = (0.42, 0.52, 0.26, 1)
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.15
+    bump.inputs["Distance"].default_value = 0.01
+    nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
+    nt.links.new(nz.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(nz.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    bsdf.inputs["Roughness"].default_value = 0.95
+    return m
+
+
+M["ground"] = grass_material("grass_lawn")
 
 FLOOR_MAT = {
     "Living / Dining (one room)": marble_floor("fl_living_marble", (0.93, 0.91, 0.86), (0.72, 0.68, 0.62)),
@@ -436,16 +465,25 @@ world = bpy.data.worlds.new("World")
 scene.world = world
 world.use_nodes = True
 bg = world.node_tree.nodes["Background"]
-bg.inputs["Color"].default_value = (0.85, 0.88, 0.92, 1.0)
-bg.inputs["Strength"].default_value = 0.8
+# Daylight sky: soft blue at the top, pale horizon, so the sky reads as outdoor light.
+sky = world.node_tree.nodes.new("ShaderNodeTexSky")
+sky.sky_type = "MULTIPLE_SCATTERING"  # Blender 5.x name for the physical Nishita model
+sky.sun_elevation = math.radians(48)
+sky.sun_rotation = math.radians(25)
+sky.air_density = 1.0
+world.node_tree.links.new(sky.outputs["Color"], bg.inputs["Color"])
+bg.inputs["Strength"].default_value = 0.45  # sky is already bright; this keeps the lawn and walls from clipping
 
+# Warm sun with soft-edged shadows: windows and furniture cast real shadows.
 sun_data = bpy.data.lights.new("Sun", "SUN")
-sun_data.energy = 4.0
-# Shadows off: overlapping wall boxes at junctions otherwise produce black shadow-acne marks.
-sun_data.use_shadow = False
+sun_data.energy = 1.0  # sky-matched strength; 3.2 blew out the walls and lawn under AgX
+sun_data.color = (1.0, 0.96, 0.9)
+sun_data.angle = math.radians(2.5)  # soft penumbra, like real sunlight through air
+sun_data.use_shadow = True
+sun_data.shadow_soft_size = 0.02
 sun = bpy.data.objects.new("Sun", sun_data)
 COLL.objects.link(sun)
-sun.rotation_euler = (math.radians(50), math.radians(10), math.radians(35))
+sun.rotation_euler = (math.radians(48), math.radians(8), math.radians(35))
 
 # ---------------------------------------------------------------- cameras
 TARGET = Vector((5.9, -3.9, 0.6))  # centre of the house in Blender coords
@@ -479,6 +517,10 @@ scene.render.resolution_x = RENDER_W
 scene.render.resolution_y = RENDER_H
 scene.render.image_settings.file_format = "PNG"
 scene.render.film_transparent = False
+# AgX gives natural highlight roll-off and contrast, closer to a camera photo than the default view.
+scene.view_settings.view_transform = "AgX"
+scene.view_settings.look = "AgX - Medium High Contrast"
+scene.view_settings.exposure = -0.6  # pull back the highlights on white walls and lawn
 
 scene.camera = cam_iso
 scene.render.filepath = os.path.join(PLAN_DIR, "blender_iso.png")
