@@ -15,7 +15,10 @@ Ground-floor plan traced from the reversed photo.
 | `tools/_gen_svg.ps1` | Builds `plan/plan.svg` from `plan/plan.json` |
 | `tools/_side_by_side.ps1` | Builds `plan/side_by_side.png` |
 | `tools/_check.ps1` | Checks drawn room sizes against the written numbers and finds wall/room overlaps |
-| `tools/_serve.ps1` | Local server for the viewer (serves `plan/` on port 8765) |
+| `tools/_serve.ps1` | Local server for the 2D plan viewer (serves `plan/` on port 8765) |
+| `viewer/` | **3D house viewer** (three.js, no build step, works offline), built entirely from `plan/plan.json`. `index.html` + `app.js` is the current layout; `index_prev.html` + `app_prev.js` keep the earlier Bedroom 1 layout (bed on the west wall) for comparison |
+| `tools/_serve_viewer.ps1` | Local server for the 3D viewer (serves `viewer/` and `plan/`) |
+| `plan/*.blend`, `tools/*.py`, `blender-plugin/` | Optional Blender version of the house and the scripts that build it |
 | `archive/` | Earlier Inkscape copies of the plan, kept for reference only |
 | `.claude/launch.json` | Preview configuration for the viewer |
 
@@ -32,6 +35,18 @@ Run these from the project folder (PowerShell):
 ```
 
 To open the viewer, start the preview named `plan-viewer`, or run `.\tools\_serve.ps1` and open http://localhost:8765/.
+
+## Running the 3D viewer
+
+Needs only Windows PowerShell. From the project folder:
+
+```powershell
+.\tools\_serve_viewer.ps1 -Port 8766
+```
+
+Then open http://localhost:8766/viewer/index.html (previous Bedroom 1 layout: http://localhost:8766/viewer/index_prev.html).
+
+Controls: drag to look/orbit, right-drag to pan, wheel to zoom to the cursor, WASD / arrow keys to walk, Q/E down/up, Shift for fast, keys 1-8 for the saved views.
 
 ## Rules
 
