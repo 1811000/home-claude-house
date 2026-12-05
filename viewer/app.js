@@ -1524,10 +1524,10 @@ function buildFurniture() {
   wallPlate(4.15, 4.595, 'N', 0.4, 'socket');
 
   // ---- Bedroom 2
-  // furniture replaced: sofa on the west wall facing east, storage unit on the east wall facing west; rug kept
+  // sofa on the east wall facing west; storage unit on the south wall (the wall to the bathroom, face y 3.775) facing north; rug kept
   add(rug(2.5, 2.0, M.rugA), 10.4, 2.3, 0, FLOOR + 0.0004);
-  add(sofa(1.9, 0.9, 2, M.fabricSage, M.fabricTerra), 8.615, 2.0, 90);
-  { const sto = new THREE.Group(); cabinet(sto, 1.6, 0.45, 1.1, 4); add(sto, 11.65, 1.9, -90); }
+  add(sofa(1.9, 0.9, 2, M.fabricSage, M.fabricTerra), 11.435, 1.9, -90);
+  { const sto = new THREE.Group(); cabinet(sto, 1.6, 0.45, 1.1, 4); add(sto, 10.6, 3.55, 180); }
 
   // ---- Bathroom
   // shower cabin in the north-east corner (replaces the bath): single sided, one fixed glass panel on the room side, walls on the other sides
