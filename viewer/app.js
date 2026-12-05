@@ -299,7 +299,8 @@ function bakeEnvironment() {
 // ---------------------------------------------------------------------------------------------
 const sun = new THREE.DirectionalLight(0xffc489, 3.4);
 sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
+const TOUCH_DEVICE = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+sun.shadow.mapSize.set(TOUCH_DEVICE ? 2048 : 4096, TOUCH_DEVICE ? 2048 : 4096);   // phones: half-size shadow map to keep frame rate up
 sun.shadow.camera.left = -11;
 sun.shadow.camera.right = 11;
 sun.shadow.camera.top = 11;
@@ -464,6 +465,55 @@ function texStone() {           // 1.2 m repeat, flagstones 60 x 40 cm
   });
 }
 
+function texPlaster() {         // 1.6 m repeat: soft trowel mottling and fine grain (used as colour and bump)
+  return mkTex(512, 1.6, (c, S) => {
+    const R = rng(77);
+    c.fillStyle = '#f4f4f4'; c.fillRect(0, 0, S, S);
+    for (let i = 0; i < 140; i++) {
+      const x = R() * S, y = R() * S, r = 20 + R() * 90;
+      for (const [dx, dy] of [[0, 0], [S, 0], [-S, 0], [0, S], [0, -S]]) {
+        const g = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+        const tone = R() < 0.5 ? '0,0,0' : '255,255,255';
+        g.addColorStop(0, `rgba(${tone},${0.006 + R() * 0.008})`);
+        g.addColorStop(1, `rgba(${tone},0)`);
+        c.fillStyle = g; c.fillRect(0, 0, S, S);
+      }
+    }
+    for (let i = 0; i < 9000; i++) {
+      c.fillStyle = `rgba(${R() < 0.5 ? '0,0,0' : '255,255,255'},${R() * 0.035})`;
+      c.fillRect(R() * S, R() * S, 1 + R() * 1.5, 1 + R() * 1.5);
+    }
+  });
+}
+
+function texContact() {         // soft rounded-rectangle shadow for the floor under furniture
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, 128, 128);
+  x.filter = 'blur(14px)';
+  x.fillStyle = '#fff'; x.fillRect(26, 26, 76, 76);
+  return new THREE.CanvasTexture(c);
+}
+
+// Corner shading on walls: darker where a wall meets the floor and the ceiling, like ambient occlusion in a room.
+function addCornerShade(mat, floorY, ceilY) {
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying float vWY;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWY = (modelMatrix * vec4(transformed, 1.0)).y;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vWY;')
+      .replace('#include <aomap_fragment>', `#include <aomap_fragment>
+        float cs = mix(0.5, 1.0, smoothstep(0.0, 0.42, vWY - ${floorY.toFixed(3)}))
+                 * mix(0.62, 1.0, smoothstep(0.0, 0.32, ${ceilY.toFixed(3)} - vWY));
+        reflectedLight.indirectDiffuse *= cs;
+        reflectedLight.indirectSpecular *= cs;
+        reflectedLight.directDiffuse *= mix(1.0, cs, 0.55);`);
+  };
+  mat.customProgramCacheKey = () => 'cornerShade';
+}
+
 function texGround() {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -533,18 +583,23 @@ const M = {
   water: std(0xcfe0e6, 0.1, 0.05),
   brass: std(0xc2a15c, 0.3, 0.9),
 };
+addCornerShade(M.plaster, FLOOR, H - 0.045);
 
 const floorMat = {};
 function buildTextures() {
-  const wood = std(0xffffff, 0.55); wood.map = texWood();
-  const marble = std(0xffffff, 0.16); marble.map = texMarble();
-  const stone = std(0xffffff, 0.9); stone.map = texStone();
+  // surface relief: each map doubles as a bump map (board joints, grout lines and plaster grain catch the light)
+  const relief = (m, s) => { m.bumpMap = m.map; m.bumpScale = s; return m; };
+  const wood = std(0xffffff, 0.5); wood.map = texWood(); relief(wood, 1.2);
+  const marble = std(0xffffff, 0.16); marble.map = texMarble(); relief(marble, 0.3);
+  const stone = std(0xffffff, 0.9); stone.map = texStone(); relief(stone, 1.5);
   const tileKitchen = std(0xffffff, 0.3);
-  tileKitchen.map = texTile(0.6, 2, ['#d8d3ca', '#d2cdc3', '#dcd7ce', '#cfcac0'], '#a9a59d', 31);
+  tileKitchen.map = texTile(0.6, 2, ['#d8d3ca', '#d2cdc3', '#dcd7ce', '#cfcac0'], '#a9a59d', 31); relief(tileKitchen, 1.0);
   const tileBath = std(0xffffff, 0.22);
-  tileBath.map = texTile(0.6, 2, ['#cfd9d8', '#c7d3d3', '#d6dfdd', '#c2cecd'], '#9eaaa9', 37);
+  tileBath.map = texTile(0.6, 2, ['#cfd9d8', '#c7d3d3', '#d6dfdd', '#c2cecd'], '#9eaaa9', 37); relief(tileBath, 1.0);
   const tileBalcony = std(0xffffff, 0.6);
-  tileBalcony.map = texTile(0.6, 2, ['#b86d4d', '#ad6446', '#c07a58', '#a95f42'], '#7b6a5c', 41);
+  tileBalcony.map = texTile(0.6, 2, ['#b86d4d', '#ad6446', '#c07a58', '#a95f42'], '#7b6a5c', 41); relief(tileBalcony, 1.0);
+  const plasterTex = texPlaster();
+  for (const m of [M.plaster, M.ceiling, M.outer]) { m.map = plasterTex; m.bumpMap = plasterTex; m.bumpScale = 0.25; m.needsUpdate = true; }
   Object.assign(floorMat, { wood, marble, stone, tileKitchen, tileBath, tileBalcony });
   M.tileKitchen = tileKitchen;
 }
@@ -735,7 +790,7 @@ function build(plan) {
     };
     const piece = (u0, u1, v0, v1) => {
       if (u1 - u0 < 0.001 || v1 - v0 < 0.001) return;
-      wb(u0, u1, v0, v1, -t / 2, t / 2, mats((u0 + u1) / 2), { worldUV: w.kind === 'stub', uvScale: 1 });
+      wb(u0, u1, v0, v1, -t / 2, t / 2, mats((u0 + u1) / 2), { worldUV: true, uvScale: 1 });
       stats.wallPieces++;
     };
 
@@ -870,7 +925,7 @@ function build(plan) {
 
   // -------- ceilings + roof
   const ceilRect = (rect) => {
-    box(G.ceil, rect, H - 0.045, H - 0.025, M.ceiling, { cast: true, receive: true, name: 'ceiling' });
+    box(G.ceil, rect, H - 0.045, H - 0.025, M.ceiling, { cast: true, receive: true, name: 'ceiling', worldUV: true });
     stats.ceilings++;
   };
   for (const r of rooms) { ceilRect(r.rect); if (r.extra_rect) ceilRect(r.extra_rect); }
@@ -911,6 +966,24 @@ function build(plan) {
     OBST.push([col.centre[0] - col.w / 2, col.centre[1] - col.h / 2, col.centre[0] + col.w / 2, col.centre[1] + col.h / 2]);
   }
   for (const r of CLOSED_DOORS) OBST.push(r);
+
+  // -------- soft contact shadows on the floor under standing furniture (grounds each piece like real occlusion)
+  const contactTex = texContact();
+  const contactMat = new THREE.MeshBasicMaterial({ color: 0x000000, alphaMap: contactTex, transparent: true, opacity: 0.42, depthWrite: false });
+  const contact = new THREE.Group();
+  contact.name = 'contact shadows';
+  const cBox = new THREE.Box3();
+  for (const obj of [...G.furn.children]) {
+    cBox.setFromObject(obj);
+    if (cBox.isEmpty() || cBox.min.y - FLOOR > 0.15 || cBox.max.y - FLOOR < 0.25) continue;   // skip wall art and flat rugs
+    const w = cBox.max.x - cBox.min.x, d = cBox.max.z - cBox.min.z;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.55, d * 1.55), contactMat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set((cBox.min.x + cBox.max.x) / 2, FLOOR + 0.0012, (cBox.min.z + cBox.max.z) / 2);
+    m.renderOrder = 1;
+    contact.add(m);
+  }
+  G.furn.add(contact);
   // Furniture and kitchen units do NOT block walking: you can walk straight through them (user request).
 
   // -------- measured extents for the Checks panel
