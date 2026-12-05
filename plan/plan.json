@@ -1,0 +1,170 @@
+{
+  "meta": {
+    "source_image": "source/Floor_plan.jpg (1365x768). The drawing is traced in the orientation of this image: Living/Dining on the left, Bedroom 1 in the middle, Bedroom 2 and the bathroom on the right, kitchen bottom-left, stairs bottom-right, balcony at the top above Bedroom 1.",
+    "units": "metres",
+    "axes": "x to the right, y down the page. Origin = centre line of the Living room north-west corner (photo pixel 280, 90). Scale used: 68 px per metre (fits the written room sizes). Walls are written from the lower coordinate to the higher one.",
+    "overall_size": { "width_m": 12.64, "depth_m": 8.48, "built_area_m2_approx": 90 },
+    "rule_for_written_dimensions": "Each written number is taken as a CLEAR (face to face) room size. Wall centre lines are computed from it by adding half of each wall thickness. This is an assumption, because the drawing does not show which faces the dimension lines touch.",
+    "wall_thickness": { "exterior": 0.25, "interior": 0.12, "note": "no thickness is written on the plan" }
+  },
+
+  "dimensions_read": [
+    { "as_written": "3.71 (reversed Arabic-Indic)", "english": 3.71, "meaning": "Living/Dining clear width (x)", "result": "x 0.125 -> 3.835" },
+    { "as_written": "5.51", "english": 5.51, "meaning": "Living/Dining clear depth (y)", "result": "y 0.125 -> 5.635" },
+    { "as_written": "4.09", "english": 4.09, "meaning": "Bedroom 1 clear width (x)", "result": "x 3.955 -> 8.045" },
+    { "as_written": "3.42", "english": 3.42, "meaning": "Bedroom 1 clear depth (y)", "result": "y 1.175 -> 4.595 (moved 0.15 south to make the corridor 1.10; the depth 3.42 is unchanged)" },
+    { "as_written": "3.72", "english": 3.72, "meaning": "Bedroom 2 clear width (x)", "result": "x 8.165 -> 11.885" },
+    { "as_written": "3.65", "english": 3.65, "meaning": "Bedroom 2 clear depth (y)", "result": "y 0.125 -> 3.775" },
+    { "as_written": "2.58", "english": 2.58, "meaning": "Bathroom clear width (x)", "result": "x 9.305 -> 11.885" },
+    { "as_written": "1.92", "english": 1.92, "meaning": "Bathroom clear depth (y)", "result": "y 3.895 -> 5.815" },
+    { "as_written": "1.10 / 1.11", "english": 1.10, "meaning": "Corridor depth: short vertical dimension line beside the corridor west edge (about 80 px = 1.18 m in the photo)", "result": "corridor drawn y 4.715 -> 5.815 (1.10 clear), by user decision", "estimated": true },
+    { "as_written": "4.01", "english": 4.01, "meaning": "Kitchen counter run (x): horizontal dimension line under the counter, starting near the kitchen west side", "result": "x 1.19 -> 5.20 (exactly 4.01), the mark where the sink/counter area starts beyond it (user confirmed); the photo line measured about 4.2 m", "estimated": true },
+    { "as_written": "2.11", "english": 2.11, "meaning": "Kitchen clear depth (y)", "result": "y 5.755 -> 7.865" }
+  ],
+
+  "drawn_dimensions": [
+    { "id": "D1", "text": "4.01 m", "orientation": "h", "at": 8.35, "from": 1.19, "to": 5.2, "estimated": true,
+      "note": "Kitchen counter run, as written on the photo (4.01). The 4.01 mark runs from x 1.19 (the prep counter's east edge) to x 5.20 (the tall storage), below the south wall. Per the user, the sink and counter area starts after this mark, so the prep counter K08 and the sink counter (x 0.28 to 1.19 and west) lie beyond the 4.01 length and are not part of it. The photo's line measures about 4.2 m." },
+    { "id": "D2", "text": "1.10 m", "orientation": "v", "at": 6.9, "from": 4.715, "to": 5.815, "estimated": true,
+      "note": "Corridor depth as written on the photo (1.10, short vertical line beside the corridor west edge). The corridor is now drawn exactly 1.10 clear, so the line spans the full corridor depth." }
+  ],
+
+  "walls": [
+    { "id": "W01", "name": "Living north wall", "start": [0, 0], "end": [3.83, 0], "thickness": 0.25, "kind": "exterior",
+      "openings": [ { "type": "window", "offset": 1.54, "width": 1.1, "sill": 0.9, "head": 2.1, "estimated": true } ] },
+    { "id": "W02", "name": "Living west wall", "start": [0, 0], "end": [0, 5.63], "thickness": 0.25, "kind": "exterior",
+      "openings": [ { "type": "window", "offset": 2.79, "width": 0.66, "sill": 0.9, "head": 2.1, "estimated": true, "note": "small rectangle drawn on the wall" } ] },
+    { "id": "W03", "name": "Living / Bedroom 1 wall and balcony west wall", "start": [3.895, -0.3], "end": [3.895, 4.655], "thickness": 0.12, "kind": "interior",
+      "openings": [ { "type": "sliding_door", "offset": 0.4, "width": 0.8, "sill": 0, "head": 2.1, "estimated": true, "note": "balcony access in the area circled in green; not clearly drawn. User correction: it is a sliding door, not a swing door, so no swing arc is drawn (two sliding panels instead). Position and width still estimated." } ] },
+    { "id": "W04", "name": "Balcony north wall", "start": [3.895, -0.3], "end": [8.105, -0.3], "thickness": 0.12, "kind": "exterior", "openings": [] },
+    { "id": "W05", "name": "Bedroom 1 north wall (to the balcony)", "start": [3.96, 1.05], "end": [8.04, 1.05], "thickness": 0.25, "kind": "exterior",
+      "openings": [ { "type": "sliding_door", "offset": 1.215, "width": 1.77, "sill": 0, "head": 2.1, "estimated": true, "note": "user request: the wall is opened to the balcony where the two chairs are. Full-height sliding glass door in the drawn window position and width (x 5.175 to 6.945, 1.77 wide). Narrowed back from 3.48 to the photo width." } ] },
+    { "id": "W06", "name": "Bedroom 1 / Bedroom 2 partition and balcony east wall", "start": [8.105, -0.3], "end": [8.105, 4.655], "thickness": 0.12, "kind": "interior", "openings": [] },
+    { "id": "W07", "name": "Bedroom 2 north wall", "start": [8.17, 0], "end": [12.01, 0], "thickness": 0.25, "kind": "exterior",
+      "openings": [ { "type": "window", "offset": 1.32, "width": 1.1, "sill": 0.9, "head": 2.1, "estimated": true } ] },
+    { "id": "W08", "name": "East exterior wall (Bedroom 2 and bathroom)", "start": [12.01, 0], "end": [12.01, 5.81], "thickness": 0.25, "kind": "exterior", "openings": [] },
+    { "id": "W09", "name": "Bedroom 2 / bathroom wall", "start": [9.245, 3.835], "end": [12.01, 3.835], "thickness": 0.12, "kind": "interior", "openings": [] },
+    { "id": "W10", "name": "Bathroom west wall", "start": [9.245, 3.835], "end": [9.245, 5.875], "thickness": 0.12, "kind": "interior",
+      "openings": [ { "type": "door", "offset": 1.2, "width": 0.74, "sill": 0, "head": 2.1, "hinge": "end", "estimated": true, "note": "door leaf and swing arc drawn in the photo, opening into the bathroom" } ] },
+    { "id": "W11", "name": "Bedroom 1 and Bedroom 2 south wall (corridor side)", "start": [3.895, 4.655], "end": [9.245, 4.655], "thickness": 0.12, "kind": "interior",
+      "openings": [
+        { "type": "door", "offset": 3.2, "width": 0.9, "sill": 0, "head": 2.1, "swing": "north", "hinge": "end", "estimated": true, "note": "Bedroom 1 door; swing flipped by user request: opens north into Bedroom 1, hinge at the east end as in the photo (it previously opened south into the corridor)" },
+        { "type": "door", "offset": 4.44, "width": 0.85, "sill": 0, "head": 2.1, "estimated": true, "note": "Bedroom 2 door" }
+      ] },
+    { "id": "W12", "name": "Corridor west edge (thin line, open to the living room)", "start": [7.06, 4.655], "end": [7.06, 5.875], "thickness": 0.12, "kind": "interior",
+      "openings": [ { "type": "arch", "offset": 0.06, "width": 1.1, "sill": 0, "head": 2.1, "estimated": true, "note": "a thin line is drawn here; treated as an open passage into the living room" } ] },
+    { "id": "W13a", "name": "Kitchen tiled wall stub to the ceiling (west end of the peninsula)", "start": [0.125, 6.035], "end": [1.08, 6.035], "thickness": 0.8, "kind": "stub", "openings": [], "estimated": true,
+      "note": "user edit in archive/plan_edited.svg, confirmed as a full-height wall to the ceiling. Reference photos of a similar apartment (Downloads, user-supplied) show this stub as a deep tiled block with the counter running on from it, both flush on the Living side. By user decision the stub has the same depth as the counter (0.80): north face y 5.635 (Living room face), south face y 6.435. Drawn as a solid block from x 0.125 (living west wall inner face) to x 1.08 (counter start), ends not extended. It is a fixture standing in the kitchen: Living 5.51 and Kitchen 2.11 (room rectangles) are unchanged." },
+    { "id": "W13", "name": "Kitchen counter / bar (American-style open kitchen)", "start": [1.08, 6.035], "end": [3.44, 6.035], "thickness": 0.8, "kind": "bar", "height": 0.9, "cabinet_depth": 0.6, "openings": [], "estimated": true,
+      "note": "user edit in Inkscape (archive/plan_edited.svg): the counter runs from x 1.08 to about x 3.44. Reference photos (similar apartment) show it is a worktop (dark granite) over base cabinets on the kitchen side, at normal counter height, flush with the wall stub on the Living side. Depth 0.80 by user request: north face y 5.635, south face y 6.435, centre line y 6.035. cabinet_depth 0.6 (estimated) leaves a 0.2 worktop overhang on the Living side; height 0.9 is estimated (the earlier 1.1 came from the sketch). The counter is a fixture: Living 5.51 and Kitchen 2.11 are unchanged." },
+    { "id": "W13c", "name": "Kitchen open side (no wall, full height to the ceiling)", "start": [3.44, 5.695], "end": [5.3, 5.695], "thickness": 0.12, "kind": "opening", "openings": [], "estimated": true,
+      "note": "user correction: American-style opening, full height up to the roof, from x about 3.44 to the kitchen east wall (x 5.3, about 1.86 m); no wall is drawn here" },
+    { "id": "W13d", "name": "Kitchen wall beside the fridge (north-east corner, inside the kitchen)", "start": [4.5, 5.815], "end": [5.3, 5.815], "thickness": 0.12, "kind": "interior", "inside_room": "Kitchen", "openings": [], "estimated": true,
+      "note": "user request: the small clay rectangle beside the fridge is a wall. Drawn as a solid wall from the fridge's west edge (x 4.5) to the east wall (x 5.3), along the kitchen's north edge (band y 5.755 to 5.875). Thickness 0.12 matches the other interior walls (estimated). To make room for it, the fridge moved 0.12 south (top 5.875) and the tall storage was shortened by the same 0.12 from the north (top 6.485)." },
+    { "id": "W14", "name": "Entrance hall, stairs and bathroom north-side wall (south face of the house)", "start": [5.3, 5.875], "end": [12.01, 5.875], "thickness": 0.12, "kind": "exterior",
+      "openings": [
+        { "type": "door", "offset": 0.0, "width": 1.17, "sill": 0, "head": 2.1, "swing": "north", "hinge": "end", "estimated": true, "note": "flat entrance door (hand-drawn, blue pen); user correction: opens inward (north, into the living room), hinged at the east end (x 6.47), i.e. the other side from the previous version; width scaled from the photo" },
+        { "type": "window", "offset": 5.8, "width": 0.8, "sill": 1.5, "head": 2.1, "estimated": true, "note": "double line under the bathroom toilet area" }
+      ] },
+    { "id": "W15", "name": "Kitchen west wall", "start": [-0.38, 5.695], "end": [-0.38, 7.99], "thickness": 0.12, "kind": "exterior",
+      "openings": [ { "type": "window", "offset": 0.655, "width": 1.0, "sill": 0.9, "head": 2.1, "estimated": true, "note": "kitchen window above the sink (reference layout: window on the short wall, centred on the sink, y 6.35 to 7.35)" } ], "estimated": true },
+    { "id": "W16", "name": "Kitchen south wall", "start": [-0.38, 7.995], "end": [5.275, 7.995], "thickness": 0.25, "kind": "exterior", "openings": [], "estimated": true, "note": "hand-drawn blue line. Centre line moved 5 mm south (7.99 -> 7.995, user request) so the overall depth is exactly 8.48 (outer faces y -0.36 to 8.12). The kitchen room rectangle was not moved, so there is a 5 mm gap between the wall's north face (7.87) and the kitchen floor (7.865); the south-run fixtures were moved 5 mm south to meet the wall." },
+    { "id": "W17", "name": "Kitchen east wall", "start": [5.3, 5.735], "end": [5.3, 7.99], "thickness": 0.2, "kind": "interior", "openings": [], "estimated": true },
+    { "id": "W18", "name": "Entrance landing / stairs wall", "start": [6.74, 5.875], "end": [6.74, 7.99], "thickness": 0.12, "kind": "interior",
+      "openings": [], "estimated": true, "note": "user correction: the entrance landing has no door, so this wall is solid" },
+    { "id": "W19", "name": "Stairs east wall", "start": [10.95, 5.875], "end": [10.95, 7.99], "thickness": 0.12, "kind": "interior", "openings": [], "estimated": true },
+    { "id": "W20", "name": "East wall below the bathroom", "start": [12.01, 5.875], "end": [12.01, 7.99], "thickness": 0.12, "kind": "exterior", "openings": [], "estimated": true }
+  ],
+
+  "rooms": [
+    { "name": "Living / Dining (one room)", "rect": [0.125, 0.125, 3.835, 5.635], "floor": "marble", "estimated_floor": true,
+      "extra_rect": [3.955, 4.715, 7.0, 5.635], "note": "L-shape: the dining part continues under Bedroom 1 as far as the corridor line" },
+    { "name": "Bedroom 1", "rect": [3.955, 1.175, 8.045, 4.595], "floor": "wood", "estimated_floor": true },
+    { "name": "Bedroom 2", "rect": [8.165, 0.125, 11.885, 3.775], "floor": "wood", "estimated_floor": true,
+      "extra_rect": [8.165, 3.775, 9.185, 4.595], "note": "L-shape: the extra rectangle is the strip with the door to the corridor" },
+    { "name": "Bathroom", "rect": [9.305, 3.895, 11.885, 5.815], "floor": "tile", "estimated_floor": true },
+    { "name": "Kitchen", "rect": [-0.32, 5.755, 5.2, 7.865], "floor": "tile", "estimated_floor": true, "label_dy": 0.02,
+      "note": "label_dy centres the label in the 0.83 m aisle between the 0.80 counter and the appliance run (aisle centre y 6.85); the room name and size sit clear of both" },
+    { "name": "Corridor", "rect": [7.12, 4.715, 9.185, 5.815], "floor": "marble", "estimated_floor": true,
+      "note": "the only circulation space; it serves the two bedroom doors and the bathroom door" }
+  ],
+
+  "outdoor": [
+    { "name": "Balcony", "rect": [3.955, -0.24, 8.045, 0.925], "floor": "tile", "tag": "EXTRAS" },
+    { "name": "Entrance landing", "rect": [5.4, 5.935, 6.68, 7.93], "floor": "stone", "tag": "EXTRAS", "estimated": true, "note": "area in front of the hand-drawn doors" },
+    { "name": "Stairs", "rect": [6.8, 5.935, 10.89, 7.93], "floor": "stone", "tag": "EXTRAS", "estimated": true, "note": "dashed step lines; direction and number of steps unclear" },
+    { "name": "Service shaft", "rect": [11.01, 5.935, 11.95, 7.93], "floor": "stone", "tag": "EXTRAS", "estimated": true }
+  ],
+
+  "kitchen_fixtures": [
+    { "id": "K01", "name": "Tall storage", "zone": "storage", "rect": [4.5, 6.485, 5.2, 7.87], "estimated": true, "note": "South face moved 5 mm to meet the south wall face y 7.87 (user request); north edge moved from 6.365 to 6.485 (shortened 0.12 from the north, user request, to make room for wall W13d), so it is now 0.70 wide x 1.385 deep. Reference: top-left of the run; mirrored so it sits at the east end of the south run" },
+    { "id": "K02", "name": "Fridge", "zone": "fridge", "rect": [4.5, 5.875, 5.2, 6.485], "estimated": true, "note": "0.70 x 0.61, moved 0.12 south (top 5.875) to make room for wall W13d (user request), in the same column as the tall storage, at the kitchen north-east corner (handwritten note: fridge below the kitchen, right)" },
+    { "id": "K03", "name": "Washer", "zone": "water", "rect": [2.99, 7.27, 3.59, 7.87], "estimated": true, "note": "Moved 5 mm south (user request) to meet the south wall face y 7.87. 0.60 x 0.60, shares the drain box with the dishwasher. Moved 0.91 west (user request)" },
+    { "id": "K04", "name": "Dishwasher", "label": "Dish-|washer", "zone": "water", "rect": [2.39, 7.27, 2.99, 7.87], "estimated": true, "note": "Moved 5 mm south (user request) to meet the south wall face y 7.87. 0.60 x 0.60; label split over two lines (| marks the break). Moved 0.91 west" },
+    { "id": "K05", "name": "Gap storage", "label": "Gap", "zone": "storage", "rect": [2.09, 7.27, 2.39, 7.87], "estimated": true, "note": "Moved 5 mm south (user request) to meet the south wall face y 7.87. 0.30 wide; label shortened to fit. Moved 0.91 west" },
+    { "id": "K06", "name": "Cooker", "zone": "gas", "rect": [1.19, 7.27, 2.09, 7.87], "label_dy": -0.16, "estimated": true, "note": "Moved 5 mm south (user request) to meet the south wall face y 7.87. 0.90 x 0.60. Moved 0.91 west (user request), so its centre is now x 1.64, not 2.55; label raised above the hood K07" },
+    { "id": "K07", "name": "Hood", "zone": "hood", "rect": [1.22, 7.56, 2.06, 7.77], "estimated": true, "note": "Moved 5 mm south (user request) to meet the south wall face y 7.87. dashed, 0.84 wide, 0.10 from the south wall" },
+    { "id": "K08", "name": "Prep counter", "zone": "storage", "rect": [0.28, 7.27, 1.19, 7.87], "estimated": true, "note": "Moved 5 mm south (user request) to meet the south wall face y 7.87. 0.91 wide, the west end of the run, now against the counter beside the sink (x 0.28). Moved 0.91 west" },
+    { "id": "K11", "name": "Counter", "zone": "storage", "rect": [3.59, 7.27, 4.5, 7.87], "estimated": true, "note": "Moved 5 mm south (user request) to meet the south wall face y 7.87. 0.91 wide, new (user request): fills the gap between the washer and the tall storage left by moving the appliances west" },
+    { "id": "K09", "name": "Sink", "zone": "water", "rect": [-0.32, 6.45, 0.28, 7.25], "estimated": true, "note": "0.60 deep x 0.80 along the west wall, centred on the window W15. Its north end clears the W13a stub (south face y 6.435)" },
+    { "id": "K10", "name": "Counter", "zone": "storage", "rect": [-0.32, 7.25, 0.28, 7.65], "estimated": true, "note": "0.40 long, below the sink, as in the reference" }
+  ],
+
+  "kitchen_drain": { "from": [2.99, 7.815], "to": [0.38, 7.815], "stack": [0.33, 7.815], "estimated": true,
+    "note": "dashed run along the back of the appliances. The dot at x 3.90 is the shared drain box of washer and dishwasher; the ring at the west end is the stack" },
+
+  "columns": [
+    { "centre": [0.15, 1.1], "w": 0.36, "h": 0.5, "estimated": true },
+    { "centre": [3.98, 1.25], "w": 0.3, "h": 0.45, "estimated": true },
+    { "centre": [8.07, 1.25], "w": 0.32, "h": 0.5, "estimated": true },
+    { "centre": [11.9, 1.15], "w": 0.3, "h": 0.5, "estimated": true },
+    { "centre": [0.06, 5.7], "w": 0.37, "h": 0.38, "estimated": true },
+    { "centre": [7.2, 5.9], "w": 0.88, "h": 0.32, "estimated": true, "note": "hatched block at the corridor south wall" },
+    { "centre": [10.96, 6.3], "w": 0.3, "h": 0.65, "estimated": true },
+    { "centre": [12.0, 6.1], "w": 0.3, "h": 0.3, "estimated": true }
+  ],
+
+  "handwritten_notes": [
+    { "location": "left side, arrow to the kitchen west area", "arabic": "فيشة مكان السخان", "english": "Socket - location of the water heater", "estimated": false },
+    { "location": "below the kitchen, right", "arabic": "ثلاجة", "english": "Refrigerator", "estimated": false },
+    { "location": "below the kitchen, middle", "arabic": "بوتجاز ...", "english": "Cooker (second word unreadable)", "estimated": true },
+    { "location": "right of the bathroom, arrow to the east wall", "english": "unreadable Arabic note", "estimated": true },
+    { "location": "pencil notes above the kitchen and in the green circle", "english": "unreadable", "estimated": true }
+  ],
+
+  "estimated_items": [
+    "Kitchen wall W13d beside the fridge (x 4.5 to 5.3, y 5.815, thickness 0.12): added at the user's request (the clay rectangle beside the fridge is a wall). It sits inside the Kitchen rectangle on purpose (flag inside_room), so the room-overlap check skips it. Thickness and exact extent are estimated. The fridge was moved 0.12 south and the tall storage shortened 0.12 to fit it (user request).",
+    "Wall thicknesses (not written).",
+    "All sill and head heights (not written).",
+    "Opening positions and widths (only read off the sketch, no door or window sizes are written).",
+    "Whether each written dimension is face to face or centre to centre; face to face was assumed.",
+    "Corridor depth: label 1.10 / 1.11 is a short line; by user decision the corridor is drawn exactly 1.10 clear (y 4.715 to 5.815). To keep Bedroom 1 at 3.42 deep, Bedroom 1 and the Bedroom 1 / Bedroom 2 south wall moved 0.15 south (Bedroom 1 y 1.175 to 4.595, wall centre y 4.655, Bedroom 1 north wall centre y 1.05).",
+    "Wall ends trimmed (up to 0.065 m) so no wall band overlaps a room or outdoor rectangle; room sizes did not change.",
+    "Kitchen counter depth 0.80 (user request), confirmed against the reference photos of a similar apartment: a counter flush with a tiled wall stub on the Living side, running into the kitchen. North face y 5.635, south face y 6.435. The stub (W13a) now has the same 0.80 depth by user decision. Counter height 0.9 and cabinet depth 0.6 are estimated.",
+    "Kitchen counter run 4.01 and the kitchen width (5.52, scaled from the drawing).",
+    "Positions of the balcony north wall (-0.3) and Bedroom 1 north wall (0.9).",
+    "Balcony door (W03) in the green circle, drawn as a sliding door (user correction), position and width estimated. The thin corridor line W12 treated as an open passage.",
+    "Hand-drawn entrance doors, stairs, entrance landing, service shaft and the blue south line.",
+    "Kitchen wall split (user edit): solid full-height tiled stub x 0.125 to 1.08 (0.80 deep, same as the counter), counter x 1.08 to 3.44, open American-style side x 3.44 to 5.3. The split positions come from a rough sketch, not measured.",
+    "Door changes by user request: Bedroom 1 door opens north into the room (hinge east); entrance door opens north into the living room (hinge east); no door on the entrance landing.",
+    "Living/Kitchen wall (W13a at x 0.125-1.08 is now the 0.80 deep stub, W13 the 0.80 counter): they are fixtures standing in the kitchen. Living 5.51 and Kitchen 2.11 are kept exactly. Where no stub or counter stands, the wall centre line stays y 5.695 (0.12 thick).",
+    "Kitchen appliance and storage layout (kitchen_fixtures, kitchen_drain): taken from the reference kitchen SVG (archive/kitchen_floor_plan_machines_together.svg), all sizes estimated. The appliance run lies on the kitchen south wall, from the tall storage at the east end (x 4.50 to 5.20) westward. Reference order is mirrored so the tall storage and fridge column sits at the east end. Latest change (user request): the appliances (prep counter to washer) moved 0.91 m west, and a 0.91 m counter (K11) fills the gap between the washer and the tall storage. The cooker is now at x 1.19 to 2.09 (centre 1.64), not 2.55.",
+    "Kitchen 4.01 dimension (D1): kept as written, from x 1.19 to 5.20. The user confirmed the sink and counter area starts after the 4.01 mark, so the prep counter at x 0.28 to 1.19 and the sink counter lie beyond the measured length.",
+    "Kitchen low storage: by user request the reference low storage is 0.80 deep (the reference drew 0.30). It is realised as the existing 0.80 deep counter (W13, x 1.08 to 3.44) on the opposite side of the run, so no separate fixture is drawn.",
+    "Kitchen aisle 0.83 m (decided by user: keep). With the 0.60 deep run (south face y 7.265) and the 0.80 deep counter (south face y 6.435), the clear aisle is 0.83 m. The reference aisle is 1.20 m, which does not fit in 2.11 m with these depths. Written numbers are unchanged.",
+    "Kitchen sink and window: the sink (0.60 x 0.80) and its 0.40 counter sit on the west wall (W15), which is the reference's short wall, in the free 1.50 m strip west of the run. The reference's right-wall sink is mapped here because the run is 4.01 long and the kitchen is 5.52 wide.",
+    "Kitchen entrance: the reference has a 0.90 m entrance in its bottom wall. In our plan the kitchen opens to the living room (open side x 3.44 to 5.30, and the stub/counter line), so no kitchen door is added. Flagged in case a door is wanted.",
+    "Column positions and sizes.",
+    "Floor types for all rooms (not shown on the plan).",
+    "Handwritten notes marked estimated."
+  ],
+
+  "corrections_vs_previous_version": [
+    "Re-traced from source/Floor_plan.jpg itself: the data now uses the photo orientation, so no mirroring is needed.",
+    "Living room is on the left; Bedroom 1 is in the middle; Bedroom 2 and the bathroom are on the right.",
+    "The corridor sits between Bedroom 1 / Bedroom 2 doors and the bathroom door; the living room runs under Bedroom 1 as an L-shape.",
+    "The kitchen is bottom-left and the stairs, entrance landing and service strip are bottom-right.",
+    "The balcony sits above Bedroom 1 and is 4.09 m wide.",
+    "Overall size is now about 12.64 x 8.48 m instead of 12.65 x 8.74."
+  ]
+}

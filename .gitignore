@@ -1,0 +1,16 @@
+# Blender backups and caches
+*.blend1
+*.blend2
+plan/house_blender_before_furniture.blend
+
+# Viewer helper copies made for comparisons (not part of the project)
+viewer/app_living_empty.js
+viewer/index_living_empty.html
+
+# Logs and OS junk
+*.log
+*.err
+Thumbs.db
+desktop.ini
+__pycache__/
+.claude/settings.local.json

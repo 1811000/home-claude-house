@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "blender": {
+      "command": "${BLENDER_PYTHON:-C:/Program Files/Blender Foundation/Blender 5.3/5.3/python/bin/python.exe}",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/server/blender_mcp_server.py"],
+      "env": {
+        "BLENDER_MCP_HOST": "${BLENDER_MCP_HOST:-localhost}",
+        "BLENDER_MCP_PORT": "${BLENDER_MCP_PORT:-9876}"
+      }
+    }
+  }
+}

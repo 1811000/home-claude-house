@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1128" viewBox="-1.9 -2.4 14.9 12" font-family="Arial, Helvetica, sans-serif">
+<rect x="-1.9" y="-2.4" width="14.9" height="12" fill="#ffffff"/>
+<text x="-1.3" y="-1.75" font-size="0.42" font-weight="700" fill="#000">Home_Claude — Ground floor</text>
+<text x="-1.3" y="-1.42" font-size="0.16" fill="#555">Units: metres. Room sizes and areas are clear (face-to-face) dimensions. Dashed outlines are outdoor areas (EXTRAS). Blue dimensions are written on the photo.</text>
+<g id="walls" fill="#000" stroke="#000" stroke-width="0.004" stroke-linejoin="miter">
+<polygon points="-0.125,0.125 1.54,0.125 1.54,-0.125 -0.125,-0.125"/>
+<polygon points="2.64,0.125 3.955,0.125 3.955,-0.125 2.64,-0.125"/>
+<polygon points="-0.125,-0.125 -0.125,2.79 0.125,2.79 0.125,-0.125"/>
+<polygon points="-0.125,3.45 -0.125,5.755 0.125,5.755 0.125,3.45"/>
+<polygon points="3.835,-0.36 3.835,0.1 3.955,0.1 3.955,-0.36"/>
+<polygon points="3.835,0.9 3.835,4.715 3.955,4.715 3.955,0.9"/>
+<polygon points="3.835,-0.24 8.165,-0.24 8.165,-0.36 3.835,-0.36"/>
+<polygon points="3.835,1.175 5.175,1.175 5.175,0.925 3.835,0.925"/>
+<polygon points="6.945,1.175 8.165,1.175 8.165,0.925 6.945,0.925"/>
+<polygon points="8.045,-0.36 8.045,4.715 8.165,4.715 8.165,-0.36"/>
+<polygon points="8.045,0.125 9.49,0.125 9.49,-0.125 8.045,-0.125"/>
+<polygon points="10.59,0.125 12.135,0.125 12.135,-0.125 10.59,-0.125"/>
+<polygon points="11.885,-0.125 11.885,5.935 12.135,5.935 12.135,-0.125"/>
+<polygon points="9.185,3.895 12.07,3.895 12.07,3.775 9.185,3.775"/>
+<polygon points="9.185,3.775 9.185,5.035 9.305,5.035 9.305,3.775"/>
+<polygon points="9.185,5.775 9.185,5.935 9.305,5.935 9.305,5.775"/>
+<polygon points="3.835,4.715 7.095,4.715 7.095,4.595 3.835,4.595"/>
+<polygon points="7.995,4.715 8.335,4.715 8.335,4.595 7.995,4.595"/>
+<polygon points="9.185,4.715 9.305,4.715 9.305,4.595 9.185,4.595"/>
+<polygon points="7,4.595 7,4.715 7.12,4.715 7.12,4.595"/>
+<polygon points="7,5.815 7,5.935 7.12,5.935 7.12,5.815"/>
+<polygon points="0.125,5.635 1.08,5.635 1.08,6.435 0.125,6.435"/>
+<polygon points="4.44,5.875 5.36,5.875 5.36,5.755 4.44,5.755"/>
+<polygon points="5.24,5.935 5.3,5.935 5.3,5.815 5.24,5.815"/>
+<polygon points="6.47,5.935 11.1,5.935 11.1,5.815 6.47,5.815"/>
+<polygon points="11.9,5.935 12.07,5.935 12.07,5.815 11.9,5.815"/>
+<polygon points="-0.44,5.635 -0.44,6.35 -0.32,6.35 -0.32,5.635"/>
+<polygon points="-0.44,7.35 -0.44,8.05 -0.32,8.05 -0.32,7.35"/>
+<polygon points="-0.505,8.12 5.4,8.12 5.4,7.87 -0.505,7.87"/>
+<polygon points="5.2,5.635 5.2,8.09 5.4,8.09 5.4,5.635"/>
+<polygon points="6.68,5.815 6.68,8.05 6.8,8.05 6.8,5.815"/>
+<polygon points="10.89,5.815 10.89,8.05 11.01,8.05 11.01,5.815"/>
+<polygon points="11.95,5.815 11.95,8.05 12.07,8.05 12.07,5.815"/>
+</g>
+<g id="openings">
+<line x1="1.54" y1="0.0625" x2="2.64" y2="0.0625" stroke="#000" stroke-width="0.014"/>
+<line x1="1.54" y1="-0.0625" x2="2.64" y2="-0.0625" stroke="#000" stroke-width="0.014"/>
+<line x1="-0.0625" y1="2.79" x2="-0.0625" y2="3.45" stroke="#000" stroke-width="0.014"/>
+<line x1="0.0625" y1="2.79" x2="0.0625" y2="3.45" stroke="#000" stroke-width="0.014"/>
+<line x1="3.8686" y1="0.1" x2="3.8686" y2="0.54" stroke="#000" stroke-width="0.02"/>
+<line x1="3.9214" y1="0.46" x2="3.9214" y2="0.9" stroke="#000" stroke-width="0.02"/>
+<line x1="5.175" y1="1.105" x2="6.1485" y2="1.105" stroke="#000" stroke-width="0.02"/>
+<line x1="5.9715" y1="0.995" x2="6.945" y2="0.995" stroke="#000" stroke-width="0.02"/>
+<line x1="9.49" y1="0.0625" x2="10.59" y2="0.0625" stroke="#000" stroke-width="0.014"/>
+<line x1="9.49" y1="-0.0625" x2="10.59" y2="-0.0625" stroke="#000" stroke-width="0.014"/>
+<line x1="9.245" y1="5.775" x2="9.985" y2="5.775" stroke="#000" stroke-width="0.03"/>
+<path d="M 9.245 5.035 A 0.74 0.74 0 0 1 9.985 5.775" fill="none" stroke="#000" stroke-width="0.012"/>
+<line x1="7.995" y1="4.655" x2="7.995" y2="3.755" stroke="#000" stroke-width="0.03"/>
+<path d="M 7.095 4.655 A 0.9 0.9 0 0 1 7.995 3.755" fill="none" stroke="#000" stroke-width="0.012"/>
+<line x1="8.335" y1="4.655" x2="8.335" y2="3.805" stroke="#000" stroke-width="0.03"/>
+<path d="M 9.185 4.655 A 0.85 0.85 0 0 0 8.335 3.805" fill="none" stroke="#000" stroke-width="0.012"/>
+<rect x="1.08" y="5.635" width="2.36" height="0.8" fill="#e4e4e4" stroke="#000" stroke-width="0.03"/>
+<line x1="1.08" y1="5.835" x2="3.44" y2="5.835" stroke="#000" stroke-width="0.012" stroke-dasharray="0.06 0.04"/>
+<text x="2.26" y="6.185" font-size="0.13" font-weight="700" text-anchor="middle" fill="#444">Counter / bar</text>
+<line x1="6.47" y1="5.875" x2="6.47" y2="4.705" stroke="#000" stroke-width="0.03"/>
+<path d="M 5.3 5.875 A 1.17 1.17 0 0 1 6.47 4.705" fill="none" stroke="#000" stroke-width="0.012"/>
+<line x1="11.1" y1="5.905" x2="11.9" y2="5.905" stroke="#000" stroke-width="0.014"/>
+<line x1="11.1" y1="5.845" x2="11.9" y2="5.845" stroke="#000" stroke-width="0.014"/>
+<line x1="-0.41" y1="6.35" x2="-0.41" y2="7.35" stroke="#000" stroke-width="0.014"/>
+<line x1="-0.35" y1="6.35" x2="-0.35" y2="7.35" stroke="#000" stroke-width="0.014"/>
+</g>
+<g id="columns" fill="#000">
+<rect x="-0.03" y="0.85" width="0.36" height="0.5"/>
+<rect x="3.83" y="1.025" width="0.3" height="0.45"/>
+<rect x="7.91" y="1" width="0.32" height="0.5"/>
+<rect x="11.75" y="0.9" width="0.3" height="0.5"/>
+<rect x="-0.125" y="5.51" width="0.37" height="0.38"/>
+<rect x="6.76" y="5.74" width="0.88" height="0.32"/>
+<rect x="10.81" y="5.975" width="0.3" height="0.65"/>
+<rect x="11.85" y="5.95" width="0.3" height="0.3"/>
+</g>
+<g id="kitchen-fixtures" stroke-width="0.02">
+<rect x="4.5" y="6.485" width="0.7" height="1.385" fill="#F5F4EE" stroke="#5F5E5A"/>
+<text x="4.85" y="7.2175" font-size="0.1" text-anchor="middle" fill="#222">Tall storage</text>
+<rect x="4.5" y="5.875" width="0.7" height="0.61" fill="#F1EFE8" stroke="#888780"/>
+<text x="4.85" y="6.22" font-size="0.1" text-anchor="middle" fill="#222">Fridge</text>
+<rect x="2.99" y="7.27" width="0.6" height="0.6" fill="#E6F1FB" stroke="#185FA5"/>
+<text x="3.29" y="7.61" font-size="0.1" text-anchor="middle" fill="#222">Washer</text>
+<rect x="2.39" y="7.27" width="0.6" height="0.6" fill="#E6F1FB" stroke="#185FA5"/>
+<text x="2.69" y="7.555" font-size="0.1" text-anchor="middle" fill="#222">Dish-</text>
+<text x="2.69" y="7.665" font-size="0.1" text-anchor="middle" fill="#222">washer</text>
+<rect x="2.09" y="7.27" width="0.3" height="0.6" fill="#F5F4EE" stroke="#5F5E5A"/>
+<text x="2.24" y="7.61" font-size="0.1" text-anchor="middle" fill="#222">Gap</text>
+<rect x="1.19" y="7.27" width="0.9" height="0.6" fill="#FAECE7" stroke="#993C1D"/>
+<text x="1.64" y="7.45" font-size="0.1" text-anchor="middle" fill="#222">Cooker</text>
+<rect x="1.22" y="7.56" width="0.84" height="0.21" fill="none" stroke="#993C1D" stroke-width="0.015" stroke-dasharray="0.06 0.04"/>
+<rect x="0.28" y="7.27" width="0.91" height="0.6" fill="#F5F4EE" stroke="#5F5E5A"/>
+<text x="0.735" y="7.61" font-size="0.1" text-anchor="middle" fill="#222">Prep counter</text>
+<rect x="3.59" y="7.27" width="0.91" height="0.6" fill="#F5F4EE" stroke="#5F5E5A"/>
+<text x="4.045" y="7.61" font-size="0.1" text-anchor="middle" fill="#222">Counter</text>
+<rect x="-0.32" y="6.45" width="0.6" height="0.8" fill="#E6F1FB" stroke="#185FA5"/>
+<text x="-0.02" y="6.89" font-size="0.1" text-anchor="middle" fill="#222">Sink</text>
+<rect x="-0.32" y="7.25" width="0.6" height="0.4" fill="#F5F4EE" stroke="#5F5E5A"/>
+<text x="-0.02" y="7.49" font-size="0.1" text-anchor="middle" fill="#222">Counter</text>
+<line x1="2.99" y1="7.815" x2="0.38" y2="7.815" stroke="#185FA5" stroke-width="0.02" stroke-dasharray="0.08 0.05"/>
+<circle cx="2.99" cy="7.815" r="0.05" fill="#185FA5"/>
+<circle cx="0.33" cy="7.815" r="0.08" fill="none" stroke="#185FA5" stroke-width="0.02"/>
+</g>
+<g id="outdoor" fill="none" stroke="#888" stroke-width="0.015" stroke-dasharray="0.09 0.06">
+<rect x="3.955" y="-0.24" width="4.09" height="1.165"/>
+<rect x="5.4" y="5.935" width="1.28" height="1.995"/>
+<rect x="6.8" y="5.935" width="4.09" height="1.995"/>
+<rect x="11.01" y="5.935" width="0.94" height="1.995"/>
+</g>
+<g id="room-labels">
+<text x="1.98" y="2.675" font-size="0.21" font-weight="700" text-anchor="middle" fill="#000">Living / Dining</text>
+<text x="1.98" y="2.9585" font-size="0.1638" text-anchor="middle" fill="#000">3.71 × 5.51 m</text>
+<text x="1.98" y="3.2" font-size="0.1638" text-anchor="middle" fill="#000">23.24 m²</text>
+<text x="6" y="2.68" font-size="0.21" font-weight="700" text-anchor="middle" fill="#000">Bedroom 1</text>
+<text x="6" y="2.9635" font-size="0.1638" text-anchor="middle" fill="#000">4.09 × 3.42 m</text>
+<text x="6" y="3.205" font-size="0.1638" text-anchor="middle" fill="#000">13.99 m²</text>
+<text x="10.025" y="1.745" font-size="0.21" font-weight="700" text-anchor="middle" fill="#000">Bedroom 2</text>
+<text x="10.025" y="2.0285" font-size="0.1638" text-anchor="middle" fill="#000">3.72 × 3.65 m</text>
+<text x="10.025" y="2.27" font-size="0.1638" text-anchor="middle" fill="#000">14.41 m²</text>
+<text x="10.595" y="4.65" font-size="0.21" font-weight="700" text-anchor="middle" fill="#000">Bathroom</text>
+<text x="10.595" y="4.9335" font-size="0.1638" text-anchor="middle" fill="#000">2.58 × 1.92 m</text>
+<text x="10.595" y="5.175" font-size="0.1638" text-anchor="middle" fill="#000">4.95 m²</text>
+<text x="2.44" y="6.625" font-size="0.21" font-weight="700" text-anchor="middle" fill="#000">Kitchen</text>
+<text x="2.44" y="6.9085" font-size="0.1638" text-anchor="middle" fill="#000">5.52 × 2.11 m</text>
+<text x="2.44" y="7.15" font-size="0.1638" text-anchor="middle" fill="#000">11.65 m²</text>
+<text x="8.1525" y="5.06" font-size="0.21" font-weight="700" text-anchor="middle" fill="#000">Corridor</text>
+<text x="8.1525" y="5.3435" font-size="0.1638" text-anchor="middle" fill="#000">2.07 × 1.10 m</text>
+<text x="8.1525" y="5.585" font-size="0.1638" text-anchor="middle" fill="#000">2.27 m²</text>
+</g>
+<g id="outdoor-labels">
+<text x="6" y="0.1675" font-size="0.15" font-weight="700" text-anchor="middle" fill="#666">Balcony</text>
+<text x="6" y="0.37" font-size="0.117" text-anchor="middle" fill="#666">4.09 × 1.17 m</text>
+<text x="6" y="0.5425" font-size="0.117" text-anchor="middle" fill="#666">4.76 m²</text>
+<text x="6.04" y="6.7025" font-size="0.13" font-weight="700" text-anchor="middle" fill="#666">Entrance</text>
+<text x="6.04" y="6.852" font-size="0.13" font-weight="700" text-anchor="middle" fill="#666">landing</text>
+<text x="6.04" y="7.0275" font-size="0.1014" text-anchor="middle" fill="#666">1.28 × 2.00 m</text>
+<text x="6.04" y="7.177" font-size="0.1014" text-anchor="middle" fill="#666">2.55 m²</text>
+<text x="8.845" y="6.7575" font-size="0.15" font-weight="700" text-anchor="middle" fill="#666">Stairs</text>
+<text x="8.845" y="6.96" font-size="0.117" text-anchor="middle" fill="#666">4.09 × 2.00 m</text>
+<text x="8.845" y="7.1325" font-size="0.117" text-anchor="middle" fill="#666">8.16 m²</text>
+<text x="11.48" y="6.7025" font-size="0.13" font-weight="700" text-anchor="middle" fill="#666">Service</text>
+<text x="11.48" y="6.852" font-size="0.13" font-weight="700" text-anchor="middle" fill="#666">shaft</text>
+<text x="11.48" y="7.0275" font-size="0.1014" text-anchor="middle" fill="#666">0.94 × 2.00 m</text>
+<text x="11.48" y="7.177" font-size="0.1014" text-anchor="middle" fill="#666">1.88 m²</text>
+</g>
+<g id="dimensions" stroke="#000" stroke-width="0.014" fill="#000">
+<line x1="-0.505" y1="-0.46" x2="-0.505" y2="-0.83"/>
+<line x1="12.135" y1="-0.46" x2="12.135" y2="-0.83"/>
+<line x1="-0.505" y1="-0.71" x2="12.135" y2="-0.71"/>
+<line x1="-0.585" y1="-0.63" x2="-0.425" y2="-0.79"/>
+<line x1="12.055" y1="-0.63" x2="12.215" y2="-0.79"/>
+<text x="5.815" y="-0.81" font-size="0.22" text-anchor="middle" stroke="none">12.64 m</text>
+<line x1="-0.605" y1="-0.36" x2="-1.025" y2="-0.36"/>
+<line x1="-0.605" y1="8.12" x2="-1.025" y2="8.12"/>
+<line x1="-0.905" y1="-0.36" x2="-0.905" y2="8.12"/>
+<line x1="-0.985" y1="-0.28" x2="-0.825" y2="-0.44"/>
+<line x1="-0.985" y1="8.2" x2="-0.825" y2="8.04"/>
+<text transform="translate(-1.005 3.88) rotate(-90)" font-size="0.22" text-anchor="middle" stroke="none">8.48 m</text>
+</g>
+<g id="written-dimensions" stroke="#1a5fb4" stroke-width="0.012" fill="#1a5fb4">
+<line x1="1.19" y1="8.35" x2="5.2" y2="8.35"/>
+<line x1="1.19" y1="8.27" x2="1.19" y2="8.43"/>
+<line x1="5.2" y1="8.27" x2="5.2" y2="8.43"/>
+<text x="3.195" y="8.27" font-size="0.17" text-anchor="middle" stroke="none">4.01 m</text>
+<line x1="6.9" y1="4.715" x2="6.9" y2="5.815"/>
+<line x1="6.82" y1="4.715" x2="6.98" y2="4.715"/>
+<line x1="6.82" y1="5.815" x2="6.98" y2="5.815"/>
+<text transform="translate(6.8 5.265) rotate(-90)" font-size="0.17" text-anchor="middle" stroke="none">1.10 m</text>
+</g>
+<g id="scalebar" stroke="#000" stroke-width="0.03" fill="#000"><line x1="0" y1="8.82" x2="2" y2="8.82"/><line x1="0" y1="8.75" x2="0" y2="8.89" stroke-width="0.02"/><line x1="1" y1="8.75" x2="1" y2="8.89" stroke-width="0.02"/><line x1="2" y1="8.75" x2="2" y2="8.89" stroke-width="0.02"/>
+<text x="0" y="9.12" font-size="0.14" text-anchor="middle" stroke="none">0</text><text x="1" y="9.12" font-size="0.14" text-anchor="middle" stroke="none">1</text><text x="2" y="9.12" font-size="0.14" text-anchor="middle" stroke="none">2 m</text></g>
+</svg>

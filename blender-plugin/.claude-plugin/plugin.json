@@ -1,0 +1,7 @@
+{
+  "name": "blender",
+  "version": "0.1.0",
+  "description": "Control a running Blender session from Claude Code through the Blender Lab MCP bridge add-on: run bpy code, inspect the scene, and render previews.",
+  "keywords": ["blender", "3d", "mcp", "bpy"],
+  "license": "GPL-3.0-or-later"
+}

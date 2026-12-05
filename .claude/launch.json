@@ -1,0 +1,30 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "plan-viewer",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/_serve.ps1", "-Port", "8765"],
+      "port": 8765
+    },
+    {
+      "name": "house-viewer",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/_serve_viewer.ps1", "-Port", "8766"],
+      "port": 8766
+    },
+    {
+      "name": "house-viewer-b",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/_serve_viewer.ps1", "-Port", "8767"],
+      "port": 8767
+    },
+    {
+      "name": "house-viewer-c",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "tools/_serve_viewer.ps1", "-Port", "8780"],
+      "port": 8780,
+      "autoPort": false
+    }
+  ]
+}

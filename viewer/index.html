@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>House viewer (built from plan.json)</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- No build step, no CDN: three.js is vendored in ./vendor so this works offline. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.js",
+      "three/addons/": "./vendor/addons/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <aside id="hud">
+    <h1>House viewer <small>built from plan/plan.json</small></h1>
+
+    <section>
+      <h2>Views</h2>
+      <div class="row" id="views"></div>
+    </section>
+
+    <section>
+      <h2>Show</h2>
+      <label><input type="checkbox" id="t-roof" checked> Roof slab <kbd>R</kbd></label>
+      <label><input type="checkbox" id="t-ceil" checked> Ceilings <kbd>C</kbd></label>
+      <label><input type="checkbox" id="t-furn" checked> Furniture <kbd>F</kbd></label>
+      <label><input type="checkbox" id="t-lamps" checked> Ceiling lamps <kbd>L</kbd></label>
+    </section>
+
+    <section>
+      <h2>Sun (golden hour)</h2>
+      <label class="slider">Direction <output id="o-az"></output>
+        <input type="range" id="s-az" min="60" max="300" step="1" value="245"></label>
+      <label class="slider">Height <output id="o-el"></output>
+        <input type="range" id="s-el" min="3" max="45" step="1" value="11"></label>
+    </section>
+
+    <section>
+      <h2>Checks</h2>
+      <div id="checks">...</div>
+    </section>
+  </aside>
+
+  <div id="hint">Drag: look/orbit &middot; Right-drag: pan &middot; Wheel: zoom to cursor &middot; WASD / arrows: walk &middot; Q/E: down/up &middot; Shift: fast &middot; 1-8: views</div>
+  <div id="status">Loading plan.json ...</div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

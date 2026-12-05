@@ -1,0 +1,11 @@
+{
+  "name": "blender-local",
+  "owner": { "name": "local" },
+  "plugins": [
+    {
+      "name": "blender",
+      "source": "./",
+      "description": "Control a running Blender session through the Blender Lab MCP bridge add-on."
+    }
+  ]
+}
