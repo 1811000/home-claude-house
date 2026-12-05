@@ -81,6 +81,130 @@ window.addEventListener('keyup', (e) => { fastMove = e.shiftKey; const m = moveK
 window.addEventListener('blur', () => { keysDown.clear(); fastMove = false; });
 canvas.addEventListener('pointerdown', () => cancelTween());   // grabbing the view stops a running view transition
 const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _mv = new THREE.Vector3();
+// ---------------------------------------------------------------------------------------------
+// POV walk mode: eye height, collides with walls / furniture / columns, passes through door and arch openings.
+// Mouse: drag to look, WASD to walk (A/D strafe, Q/E turn, Shift runs). Phone: drag to look, on-screen stick to walk.
+// ---------------------------------------------------------------------------------------------
+const OBST = [];                                      // plan-space rectangles [x0, z0, x1, z1] that block walking
+const WORLD = { minX: -Infinity, maxX: Infinity, minZ: -Infinity, maxZ: Infinity };
+const EYE = 1.6, RADIUS = 0.2;
+const pov = { on: false, x: 0, z: 0, yaw: 0, pitch: 0, saved: null };
+const joy = { x: 0, y: 0 };
+const _eul = new THREE.Euler(0, 0, 0, 'YXZ');
+
+function povCollide(x, z) {
+  for (let it = 0; it < 3; it++) {
+    for (const o of OBST) {
+      const cx = Math.max(o[0], Math.min(x, o[2])), cz = Math.max(o[1], Math.min(z, o[3]));
+      let dx = x - cx, dz = z - cz;
+      const d2 = dx * dx + dz * dz;
+      if (d2 >= RADIUS * RADIUS) continue;
+      if (d2 > 1e-10) { const d = Math.sqrt(d2), k = (RADIUS - d) / d; x += dx * k; z += dz * k; }
+      else {                                          // centre is inside the rectangle: leave by the shortest way
+        const l = x - o[0], r = o[2] - x, t = z - o[1], b = o[3] - z, m = Math.min(l, r, t, b);
+        if (m === l) x = o[0] - RADIUS; else if (m === r) x = o[2] + RADIUS; else if (m === t) z = o[1] - RADIUS; else z = o[3] + RADIUS;
+      }
+    }
+  }
+  x = Math.max(WORLD.minX + RADIUS, Math.min(WORLD.maxX - RADIUS, x));
+  z = Math.max(WORLD.minZ + RADIUS, Math.min(WORLD.maxZ - RADIUS, z));
+  return [x, z];
+}
+function povApplyCamera() {
+  camera.position.set(pov.x, EYE, pov.z);
+  _eul.set(pov.pitch, pov.yaw, 0);
+  camera.quaternion.setFromEuler(_eul);
+}
+function povMove(dt) {
+  let mx = (keysDown.has('r') ? 1 : 0) - (keysDown.has('l') ? 1 : 0) + joy.x;
+  let mz = (keysDown.has('f') ? 1 : 0) - (keysDown.has('b') ? 1 : 0) - joy.y;
+  const turn = (keysDown.has('u') ? 1 : 0) - (keysDown.has('d') ? 1 : 0);
+  if (turn) pov.yaw -= turn * 1.8 * dt;
+  const len = Math.hypot(mx, mz);
+  if (len > 1) { mx /= len; mz /= len; }
+  if (len > 0.001) {
+    const speed = (fastMove ? 3.2 : 1.6) * dt;
+    const sy = Math.sin(pov.yaw), cy = Math.cos(pov.yaw);
+    let dx = (mx * cy - mz * sy) * speed, dz = (-mx * sy - mz * cy) * speed;
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.05));      // small steps: no tunnelling through thin walls
+    dx /= steps; dz /= steps;
+    for (let i = 0; i < steps; i++) [pov.x, pov.z] = povCollide(pov.x + dx, pov.z + dz);
+  }
+  povApplyCamera();
+}
+function povPlace(x, z, tx, tz, ty) {
+  [pov.x, pov.z] = povCollide(x, z);
+  pov.yaw = Math.atan2(-(tx - x), -(tz - z));
+  pov.pitch = Math.max(-1.2, Math.min(1.2, Math.atan2(ty - EYE, Math.hypot(tx - x, tz - z))));
+  povApplyCamera();
+}
+function setPov(on) {
+  if (on === pov.on) return;
+  cancelTween();
+  if (on) {
+    pov.saved = { pos: camera.position.clone(), tgt: controls.target.clone(), fov: camera.fov,
+      roof: G.roof.visible, ceil: G.ceil.visible };
+    pov.on = true;
+    controls.enabled = false;
+    camera.fov = 72; camera.updateProjectionMatrix();
+    setVis('roof', true, 't-roof'); setVis('ceil', true, 't-ceil');
+    const v = VIEWS[3];                                          // start in the living room, looking into it
+    povPlace(v.pos[0], v.pos[2], v.tgt[0], v.tgt[2], v.tgt[1]);
+  } else {
+    pov.on = false;
+    const s = pov.saved;
+    controls.enabled = true;
+    camera.fov = s.fov; camera.updateProjectionMatrix();
+    camera.position.copy(s.pos); controls.target.copy(s.tgt);
+    setVis('roof', s.roof, 't-roof'); setVis('ceil', s.ceil, 't-ceil');
+    joy.x = joy.y = 0; keysDown.clear();
+  }
+  document.body.classList.toggle('pov', pov.on);
+  $('pov-btn').textContent = pov.on ? 'Exit walk' : 'Walk (POV)';
+  $('pov-btn').classList.toggle('on', pov.on);
+  $('hint').textContent = pov.on ? HINT_POV : HINT_ORBIT;
+}
+const HINT_ORBIT = 'Drag: look/orbit · Right-drag: pan · Wheel: zoom · WASD / arrows: walk · Q/E: down/up · Shift: fast · 1-8: views · P: walk inside (POV)';
+const HINT_POV = 'POV: drag to look · WASD walk (A/D sidestep) · Q/E turn · Shift run · 4-8 jump to a room · P or Esc: exit';
+
+// look around by dragging the canvas (mouse or finger)
+let lookPtr = null;
+canvas.addEventListener('pointerdown', (e) => {
+  if (!pov.on || lookPtr !== null) return;
+  lookPtr = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!pov.on || !lookPtr || lookPtr.id !== e.pointerId) return;
+  const k = e.pointerType === 'touch' ? 0.0055 : 0.0035;
+  pov.yaw -= (e.clientX - lookPtr.x) * k;
+  pov.pitch = Math.max(-1.3, Math.min(1.3, pov.pitch - (e.clientY - lookPtr.y) * k));
+  lookPtr.x = e.clientX; lookPtr.y = e.clientY;
+  povApplyCamera();
+});
+const lookEnd = (e) => { if (lookPtr && lookPtr.id === e.pointerId) lookPtr = null; };
+canvas.addEventListener('pointerup', lookEnd);
+canvas.addEventListener('pointercancel', lookEnd);
+
+// on-screen stick (shown in POV mode on touch screens)
+function setupStick() {
+  const stick = $('stick'), knob = $('knob');
+  let id = null;
+  const set = (e) => {
+    const r = stick.getBoundingClientRect(), R = r.width / 2;
+    let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+    const d = Math.hypot(dx, dy), m = Math.min(d, R * 0.7);
+    if (d > 0) { dx = dx / d * m; dy = dy / d * m; }
+    knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    joy.x = dx / (R * 0.7); joy.y = dy / (R * 0.7);
+  };
+  stick.addEventListener('pointerdown', (e) => { id = e.pointerId; stick.setPointerCapture(id); set(e); e.preventDefault(); });
+  stick.addEventListener('pointermove', (e) => { if (e.pointerId === id) set(e); });
+  const end = (e) => { if (e.pointerId !== id) return; id = null; joy.x = joy.y = 0; knob.style.transform = ''; };
+  stick.addEventListener('pointerup', end);
+  stick.addEventListener('pointercancel', end);
+}
+
 function applyMovement(dt) {
   if (!keysDown.size) return;
   const speed = (fastMove ? 6 : 2) * dt;                   // m/s
@@ -759,6 +883,33 @@ function build(plan) {
   buildFurniture();
   buildLamps();
 
+  // -------- walking obstacles for POV mode (plan-space rectangles). Walls block everywhere except through
+  // door / sliding door / arch openings; windows stay solid; columns, kitchen units and furniture block too.
+  WORLD.minX = minX; WORLD.maxX = maxX; WORLD.minZ = minZ; WORLD.maxZ = maxZ;
+  for (const w of plan.walls) {
+    if (w.kind === 'opening') continue;                       // W13c: open side
+    const horiz = isH(w), h = w.thickness / 2;
+    const a0 = horiz ? w.start[0] : w.start[1], a1 = horiz ? w.end[0] : w.end[1];
+    const c = horiz ? w.start[1] : w.start[0];
+    const gaps = (w.openings || []).filter((o) => o.type === 'door' || o.type === 'sliding_door' || o.type === 'arch')
+      .map((o) => [a0 + o.offset, a0 + o.offset + o.width]).sort((p, q) => p[0] - q[0]);
+    const span = (u0, u1) => { if (u1 - u0 > 0.001) OBST.push(horiz ? [u0, c - h, u1, c + h] : [c - h, u0, c + h, u1]); };
+    let cur = a0;
+    for (const [g0, g1] of gaps) { span(cur, g0); cur = Math.max(cur, g1); }
+    span(cur, a1);
+  }
+  for (const col of plan.columns || []) {
+    OBST.push([col.centre[0] - col.w / 2, col.centre[1] - col.h / 2, col.centre[0] + col.w / 2, col.centre[1] + col.h / 2]);
+  }
+  const itemBox = new THREE.Box3();
+  for (const grp of [G.furn, G.fixtures]) {
+    for (const obj of grp.children) {
+      itemBox.setFromObject(obj);
+      if (itemBox.isEmpty() || itemBox.max.y - FLOOR < 0.25) continue;   // rugs and other flat items stay walkable
+      OBST.push([itemBox.min.x, itemBox.min.z, itemBox.max.x, itemBox.max.z]);
+    }
+  }
+
   // -------- measured extents for the Checks panel
   const wallBox = new THREE.Box3().setFromObject(G.walls);
   return { floorMeshes, wallBox, minX, maxX, minZ, maxZ };
@@ -1227,6 +1378,16 @@ function setupUI(info, plan) {
     for (const m of lampMats) m.emissiveIntensity = e.target.checked ? 2.2 : 0;
     for (const l of pointLights) l.visible = e.target.checked;
   });
+  // small screens: the panel is a pop-over opened with the Menu button, and closes after you pick something
+  const hud = $('hud');
+  document.body.classList.add('has-menu');
+  $('menu-btn').addEventListener('click', () => hud.classList.toggle('open'));
+  hud.addEventListener('click', (e) => {
+    if (window.innerWidth <= 640 && e.target.closest('#views button, #pov-btn')) hud.classList.remove('open');
+  });
+  $('pov-btn').addEventListener('click', () => setPov(!pov.on));
+  $('pov-exit').addEventListener('click', () => setPov(false));
+  setupStick();
   const sunInputs = () => setSun(+$('s-az').value, +$('s-el').value, false);
   $('s-az').addEventListener('input', sunInputs);
   $('s-el').addEventListener('input', sunInputs);
@@ -1237,7 +1398,12 @@ function setupUI(info, plan) {
     if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName) && e.target.type !== 'checkbox' && e.target.type !== 'range') return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
-    if (k >= '1' && k <= '8') goView(+k - 1);
+    if (k === 'p') return setPov(!pov.on);
+    if (k === 'escape' && pov.on) return setPov(false);
+    if (k >= '1' && k <= '8') {
+      if (pov.on) { if (+k >= 4) { const v = VIEWS[+k - 1]; povPlace(v.pos[0], v.pos[2], v.tgt[0], v.tgt[2], v.tgt[1]); } }
+      else goView(+k - 1);
+    }
     const flip = (id) => { const el = $(id); el.checked = !el.checked; el.dispatchEvent(new Event('change')); };
     if (k === 'r') flip('t-roof');
     if (k === 'c') flip('t-ceil');
@@ -1334,8 +1500,8 @@ function frame() {
     controls.target.lerpVectors(tween.ft, tween.tt, k);
     if (tween.t >= 1) tween = null;
   }
-  applyMovement(dt);
-  controls.update();
+  if (pov.on) povMove(dt);
+  else { applyMovement(dt); controls.update(); }
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
@@ -1377,4 +1543,4 @@ async function main() {
 main();
 
 // small hook for debugging from the console
-window.__house = { scene, camera, controls, renderer, goView, G };
+window.__house = { scene, camera, controls, renderer, goView, G, OBST, setPov, povPlace, pov };

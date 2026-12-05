@@ -24,6 +24,7 @@ html, body {
   height: 100%;
   display: block;
   outline: none;
+  touch-action: none;                /* one finger orbits / looks, two fingers pinch + pan: never scroll or zoom the page */
 }
 
 #hud {
@@ -119,7 +120,78 @@ kbd {
 #status.error { pointer-events: auto; background: rgba(40, 14, 10, 0.92); color: #ffd7c9; }
 #status code { background: rgba(255, 255, 255, 0.12); padding: 1px 5px; border-radius: 4px; }
 
+/* walk mode (POV): exit button, and an on-screen stick for touch screens */
+#pov-ui { display: none; }
+body.pov #pov-ui { display: block; }
+#pov-exit {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  padding: 6px 12px;
+  background: var(--panel);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 2;
+}
+#stick {
+  display: none;
+  position: fixed;
+  left: 22px;
+  bottom: 22px;
+  width: 132px;
+  height: 132px;
+  border-radius: 50%;
+  background: rgba(24, 22, 20, 0.35);
+  border: 1px solid var(--line);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: rgba(255, 178, 94, 0.55);
+  border: 1px solid var(--accent);
+  pointer-events: none;
+}
+body.pov #stick { display: block; }
+body.pov #hint { display: none; }
+/* walking: hide the panel while looking around, but keep the Walk button reachable on the HUD edge */
+body.pov #hud { display: none; }
+body.pov #hud.open { display: block; }
+#menu-btn {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  background: var(--panel);
+  border-radius: 999px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+/* phones and narrow windows */
 @media (max-width: 640px) {
   #hud { width: calc(100% - 24px); max-height: 42%; }
   #hint { display: none; }
+  #menu-btn { left: auto; right: 12px; }
+  body.has-menu #menu-btn { display: block; }
+  body.has-menu #hud { display: none; }
+  body.has-menu #hud.open { display: block; }
+  body.has-menu.pov #menu-btn { display: none; }
+  #pov-exit { top: auto; bottom: 22px; right: 22px; }
+  #stick { width: 116px; height: 116px; left: 16px; bottom: 16px; }
+}
+
+/* touch screens: a bit larger targets */
+@media (pointer: coarse) {
+  button { padding: 8px 12px; font-size: 14px; }
+  label { padding: 6px 0; }
 }

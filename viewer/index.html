@@ -18,12 +18,18 @@
 <body>
   <canvas id="scene"></canvas>
 
+  <button id="menu-btn" aria-label="Menu">Menu</button>
   <aside id="hud">
     <h1>House viewer <small>built from plan/plan.json</small></h1>
 
     <section>
       <h2>Views</h2>
       <div class="row" id="views"></div>
+    </section>
+
+    <section>
+      <h2>Walk</h2>
+      <div class="row"><button id="pov-btn">Walk inside (POV)</button></div>
     </section>
 
     <section>
@@ -48,7 +54,13 @@
     </section>
   </aside>
 
-  <div id="hint">Drag: look/orbit &middot; Right-drag: pan &middot; Wheel: zoom to cursor &middot; WASD / arrows: walk &middot; Q/E: down/up &middot; Shift: fast &middot; 1-8: views</div>
+  <div id="hint">Drag: look/orbit &middot; Right-drag: pan &middot; Wheel: zoom &middot; WASD / arrows: walk &middot; Q/E: down/up &middot; Shift: fast &middot; 1-8: views &middot; P: walk inside (POV)</div>
+
+  <!-- walk mode controls (shown only in POV, works with touch and mouse) -->
+  <div id="pov-ui">
+    <button id="pov-exit">Exit walk</button>
+    <div id="stick" aria-label="Walk stick"><div id="knob"></div></div>
+  </div>
   <div id="status">Loading plan.json ...</div>
 
   <script type="module" src="app.js"></script>

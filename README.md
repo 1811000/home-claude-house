@@ -48,6 +48,8 @@ Then open http://localhost:8766/viewer/index.html (previous Bedroom 1 layout: ht
 
 Controls: drag to look/orbit, right-drag to pan, wheel to zoom to the cursor, WASD / arrow keys to walk, Q/E down/up, Shift for fast, keys 1-8 for the saved views.
 
+Walk inside (POV): press **P** or the **Walk inside (POV)** button. You stand at eye height (1.6 m) and walk through the doorways; walls, furniture and columns block you. Drag to look, WASD to walk (A/D sidestep, Q/E turn, Shift to run), keys 4-8 jump to a room, P or Esc to exit. On a phone, use the on-screen stick (bottom left) and drag to look; the **Menu** button opens the panel.
+
 ## Rules
 
 - Written dimensions (`dimensions_read` in `plan/plan.json`) win over sketch edits. If a drawn size differs from a written one, flag it rather than changing it silently.
