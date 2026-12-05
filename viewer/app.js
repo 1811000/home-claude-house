@@ -85,7 +85,8 @@ const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _mv = new THREE.
 // POV walk mode: eye height, collides with walls / furniture / columns, passes through door and arch openings.
 // Mouse: drag to look, WASD to walk (A/D strafe, Q/E turn, Shift runs). Phone: drag to look, on-screen stick to walk.
 // ---------------------------------------------------------------------------------------------
-const OBST = [];                                      // plan-space rectangles [x0, z0, x1, z1] that block walking
+const CLOSED_DOORS = [];                              // door openings that are drawn closed (they block walking)
+const OBST = [];                                    // plan-space rectangles [x0, z0, x1, z1] that block walking
 const WORLD = { minX: -Infinity, maxX: Infinity, minZ: -Infinity, maxZ: Infinity };
 const EYE = 1.6, RADIUS = 0.2;
 const pov = { on: false, x: 0, z: 0, yaw: 0, pitch: 0, saved: null };
@@ -809,6 +810,14 @@ function build(plan) {
     const L = o.width - 0.02;
     const d0 = n > 0 ? 0 : -L, d1 = n > 0 ? L : 0;
     const mat = (w.id === 'W14' && o.offset === 0) ? M.doorEntrance : M.doorLeaf;
+    if (w.id === 'W14' && o.offset === 0) {                          // main flat door: drawn closed, filling the opening
+      const lu0 = u0 + fr, lu1 = u1 - fr;
+      wb(lu0, lu1, 0.02, hd - fr - 0.005, -0.025, 0.025, mat);
+      const hu = atEnd ? lu0 + 0.1 : lu1 - 0.1;                    // handle at the free edge
+      wb(hu - 0.07, hu + 0.07, 0.97, 0.995, -0.045, 0.045, M.steel);
+      CLOSED_DOORS.push(horiz ? [u0, c - t / 2, u1, c + t / 2] : [c - t / 2, u0, c + t / 2, u1]);
+      return;
+    }
     wb(uc - 0.02, uc + 0.02, 0.02, hd - fr - 0.005, d0, d1, mat);                                // leaf, open 90 deg
     const hx0 = n > 0 ? L - 0.14 : -(L - 0.03), hx1 = n > 0 ? L - 0.03 : -(L - 0.14);
     wb(uc - 0.034, uc + 0.034, 0.97, 0.995, Math.min(hx0, hx1), Math.max(hx0, hx1), M.steel);     // handle
@@ -901,14 +910,8 @@ function build(plan) {
   for (const col of plan.columns || []) {
     OBST.push([col.centre[0] - col.w / 2, col.centre[1] - col.h / 2, col.centre[0] + col.w / 2, col.centre[1] + col.h / 2]);
   }
-  const itemBox = new THREE.Box3();
-  for (const grp of [G.furn, G.fixtures]) {
-    for (const obj of grp.children) {
-      itemBox.setFromObject(obj);
-      if (itemBox.isEmpty() || itemBox.max.y - FLOOR < 0.25) continue;   // rugs and other flat items stay walkable
-      OBST.push([itemBox.min.x, itemBox.min.z, itemBox.max.x, itemBox.max.z]);
-    }
-  }
+  for (const r of CLOSED_DOORS) OBST.push(r);
+  // Furniture and kitchen units do NOT block walking: you can walk straight through them (user request).
 
   // -------- measured extents for the Checks panel
   const wallBox = new THREE.Box3().setFromObject(G.walls);
@@ -1240,16 +1243,16 @@ function buildFurniture() {
 
   // ---- Bedroom 1
   // bed headboard on the south (door) wall, west of the bedroom door (opening x 7.095-7.995); wall face y 4.595
-  add(rug(2.4, 2.0, M.rugC), 5.5, 3.4, 0, FLOOR + 0.0004);
-  add(bedGroup(1.6, 2.1, M.fabricSage), 5.5, 3.54, 180);
-  add(bedside(), 4.37, 4.39, 180);
-  add(bedside(), 6.63, 4.39, 180);
+  // bed shifted 0.2 m to the right (east) of its earlier position (x 5.5)
+  add(rug(2.4, 2.0, M.rugC), 5.7, 3.4, 0, FLOOR + 0.0004);
+  add(bedGroup(1.6, 2.1, M.fabricSage), 5.7, 3.54, 180);
+  add(bedside(), 4.57, 4.39, 180);
+  add(bedside(), 6.83, 4.39, 180);
   add(wardrobe(2.0, 0.6, 2.3, M.offwhite), 7.742, 2.55, -90);
-  add(dresser(1.4, 0.45, 0.8), 4.18, 3.1, 90);
-  // dressing desk against the north wall, left (west) of the balcony door (door opening x 5.175-6.945)
-  add(dressingDesk(0.9, 0.42), 4.5, 1.395, 0);
-  add(dressingStool(), 4.6, 1.85, 0);
-  add(artwork(1.0, 0.7, [0xb5694a, 0xcdb99a, 0x4d5258]), 5.5, 4.578, 180, 1.3);   // above the headboard
+  // dressing desk on the west wall, where the brown chest of drawers used to stand; seat faces the desk
+  add(dressingDesk(0.9, 0.42), 4.18, 3.1, 90);
+  add(dressingStool(), 4.66, 3.1, 0);
+  add(artwork(1.0, 0.7, [0xb5694a, 0xcdb99a, 0x4d5258]), 5.7, 4.578, 180, 1.3);   // above the headboard
 
   // ---- Bedroom 2
   add(rug(2.5, 2.0, M.rugA), 10.4, 2.3, 0, FLOOR + 0.0004);
